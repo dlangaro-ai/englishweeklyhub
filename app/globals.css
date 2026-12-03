@@ -4767,7 +4767,7 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   display: grid;
   gap: 12px;
   position: sticky;
-  top: 16px;
+  top: calc(var(--nav-h) + 16px);
 }
 
 .weekTabButton {
@@ -4826,23 +4826,56 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .weekTabButtons { position: static; }
 }
 
-/* Tablets and phones: buttons in a grid above the open section */
+/* Tablets and phones: an accordion. One full-width button per row, and the
+   open section appears right under its own button. The two containers are
+   flattened (display: contents) so buttons and sections can interleave. */
 @media (max-width: 900px) {
   .weekPageShell { width: min(860px, calc(100% - 32px)); }
   .weekTabs {
-    grid-template-columns: 1fr;
-    grid-template-areas: "buttons" "panel";
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
   }
-  .weekTabButtons {
-    position: static;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .weekTabButtons,
+  .weekTabPanels { display: contents; }
+  .weekTabButtons { position: static; }
+
+  .weekTabButton {
+    min-height: 46px;
     gap: 10px;
+    padding: 5px 14px 5px 6px;
+    border-radius: 14px;
+    font-size: 16px;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--tint) 35%, white);
+    scroll-margin-top: calc(var(--nav-h) + 10px);
   }
-  .weekTabButton { min-height: 56px; font-size: 16px; gap: 8px; padding: 8px 10px 8px 8px; }
-  .weekTabIcon { width: 38px; height: 38px; }
-  .weekTabArrow { display: none; }
-  .weekTabPanel { scroll-margin-top: 12px; }
+  .weekTabIcon { width: 34px; height: 34px; border-radius: 10px; }
+  .weekTabIcon svg { width: 24px; height: 24px; }
+  .weekTabLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .weekTabArrow { opacity: 1; font-size: 17px; }
+  .weekTabButton:hover { transform: none; }
+
+  /* The open section hangs off its button, outlined in the same colour */
+  .weekTabButton.isActive {
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--tint) 60%, #000);
+  }
+  .weekTabPanel { margin: -4px 0 8px; }
+  /* The button above already shows the section's icon */
+  .weekTabPanel .infoIcon { display: none; }
+  .weekTabPanel > .infoCard {
+    border: 2px solid var(--tint);
+    border-top-width: 2px;
+    border-radius: 8px 8px 22px 22px;
+  }
+}
+
+/* Small phones: keep text big enough, trim the padding inside sections */
+@media (max-width: 400px) {
+  .weekTabButton { font-size: 15px; }
+  .weekTabPanel > .infoCard { padding: 18px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
