@@ -40,6 +40,7 @@ export default function BreakingNews({ weeks }: { weeks: Week[] }) {
           {summary && <p className="bigNewsText">{summary}</p>}
 
           <Link href={weekHref} className="bigNewsGo">
+            <span className="bigNewsGoHand" aria-hidden="true">👉</span>
             <span className="bigNewsGoText">Check it out!</span>
             <span className="bigNewsGoArrow" aria-hidden="true">→</span>
           </Link>
