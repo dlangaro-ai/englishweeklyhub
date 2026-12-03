@@ -4723,6 +4723,65 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .extraActivityList .activityFoldBody { padding: 0 16px 18px; }
 }
 
+/* Extra Credit activities stand out as stickers, in the site's style (chunky
+   navy outline and raised edge, like the homepage "Check it out!" button):
+   a solid coloured ACTIVITY pill, a white icon badge, a yellow open button,
+   and a lift on hover. Each activity keeps its own candy colour. */
+.extraActivityList .activityFold {
+  border: 3px solid #25304d;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--tint) 18%, white);
+  box-shadow: 0 6px 0 #25304d;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.extraActivityList .activityFold:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #25304d; }
+.extraActivityList .activityFold[open] { transform: none; box-shadow: 0 4px 0 #25304d; }
+.extraActivityList .activityFoldSummary:focus-visible { outline: 3px solid #ffc93c; outline-offset: 4px; border-radius: 20px; }
+
+.extraActivityList .activityIndex {
+  display: grid;
+  place-items: center;
+  height: 54px;
+  border: 2.5px solid #25304d;
+  border-radius: 50%;
+  background: white;
+}
+
+.extraActivityList .activityTypeButton {
+  border: 2.5px solid #25304d;
+  background: var(--tint);
+  color: white;
+  text-shadow: 0 2px 0 rgba(37, 48, 77, 0.3);
+  box-shadow: 0 3px 0 #25304d;
+}
+
+.extraActivityList .activityFoldTitle { color: #25304d; }
+
+.extraActivityList .aboutFoldChevron {
+  border: 2.5px solid #25304d;
+  background: #ffc93c;
+  color: #25304d;
+  box-shadow: 0 3px 0 #25304d;
+}
+.extraActivityList .activityFoldSummary:hover .aboutFoldChevron { background: #ffd866; }
+
+.extraActivityList .activityFoldBody { border-top: 2px dashed color-mix(in srgb, var(--tint) 45%, white); padding-top: 18px; margin: 0 18px; }
+
+@media (max-width: 640px) {
+  .extraActivityList .activityFold { border-radius: 20px; box-shadow: 0 5px 0 #25304d; }
+  .extraActivityList .activityIndex { height: 46px; }
+  .extraActivityList .activityFoldSummary .activityIndex { width: 46px; }
+  .extraActivityList .activityIndex svg { width: 30px; height: 30px; }
+  .extraActivityList .activityTypeButton { padding: 6px 14px; font-size: 15px; }
+  .extraActivityList .aboutFoldChevron { width: 40px; height: 40px; font-size: 20px; }
+  .extraActivityList .activityFoldBody { margin: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extraActivityList .activityFold { transition: none; }
+  .extraActivityList .activityFold:hover { transform: none; }
+}
+
 /* Teachers' faces under the Extra Credit activities: an "Email" pill under each
    name makes it obvious that clicking a face writes to that teacher. */
 .activityFootnoteText { font-size: 16px; }
