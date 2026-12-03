@@ -25,7 +25,15 @@ export default function WeekTabs({ pinned, tabs }: { pinned: ReactNode; tabs: We
       const id = window.location.hash.slice(1);
       if (tabs.some((tab) => tab.id === id)) setActiveId(id);
     }
-    fromHash();
+    // Arriving with a section in the link (e.g. /week/3#homework from the
+    // homepage): open it and scroll to it once the page has settled.
+    const initial = window.location.hash.slice(1);
+    if (tabs.some((tab) => tab.id === initial)) {
+      setActiveId(initial);
+      window.setTimeout(() => {
+        document.getElementById(`week-panel-${initial}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
+    }
     window.addEventListener("hashchange", fromHash);
     window.addEventListener("popstate", fromHash);
     return () => {
@@ -34,23 +42,49 @@ export default function WeekTabs({ pinned, tabs }: { pinned: ReactNode; tabs: We
     };
   }, [tabs]);
 
-  function choose(id: string) {
-    const next = activeId === id ? null : id;
-    setActiveId(next);
-    const url = `${window.location.pathname}${window.location.search}${next ? `#${next}` : ""}`;
-    window.history.replaceState(null, "", url);
-    if (!next) return;
+  // Links to a section of this same week (e.g. a "Homework" button under the
+  // weekly message pointing at /week/3#homework) would otherwise look for a
+  // hidden section and jump to the top of the page. Catch them first, open
+  // that section and scroll to it. (Runs before Next.js's own link handling,
+  // which skips clicks that are already cancelled.)
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+      const id = url.hash.slice(1);
+      if (!tabs.some((tab) => tab.id === id)) return;
+      event.preventDefault();
+      open(id, true);
+    }
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [tabs]);
 
-    // The section opens below "This week": scroll to it if it's off screen.
+  function open(id: string | null, alwaysScroll = false) {
+    setActiveId(id);
+    const url = `${window.location.pathname}${window.location.search}${id ? `#${id}` : ""}`;
+    window.history.replaceState(window.history.state, "", url);
+    if (!id) return;
+
+    // The section opens below "This week": scroll to it if it's off screen
+    // (or always, when it was opened from a link).
     requestAnimationFrame(() => {
-      const target = document.getElementById(`week-panel-${next}`);
+      const target = document.getElementById(`week-panel-${id}`);
       if (!target) return;
       const rect = target.getBoundingClientRect();
       const navHeight = parseFloat(getComputedStyle(target).scrollMarginTop || "0");
-      if (rect.top > window.innerHeight * 0.7 || rect.top < navHeight) {
+      if (alwaysScroll || rect.top > window.innerHeight * 0.7 || rect.top < navHeight) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
+  }
+
+  function choose(id: string) {
+    open(activeId === id ? null : id);
   }
 
   return (
