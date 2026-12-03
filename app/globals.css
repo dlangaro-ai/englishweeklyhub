@@ -905,6 +905,19 @@ a.searchResultLink:hover {
   border: 1px solid var(--line);
 }
 
+.activityAudio {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 12px;
+}
+
+.audioHint {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
 .activityActions {
   display: flex;
   flex-direction: column;
