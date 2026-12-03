@@ -4782,6 +4782,66 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .extraActivityList .activityFold:hover { transform: none; }
 }
 
+/* The button inside an activity that opens its website / PDF / video:
+   a sticker in the activity's own colour, with what it opens spelled out. */
+.activityOpenButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  margin-top: 6px;
+  padding: 7px 18px 7px 7px;
+  border: 3px solid #25304d;
+  border-radius: 999px;
+  /* a deeper shade of the activity's colour, so white text reads clearly */
+  background: color-mix(in srgb, var(--tint, var(--accent)) 68%, #25304d);
+  color: white;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+  text-shadow: 0 2px 0 rgba(37, 48, 77, 0.3);
+  box-shadow: 0 4px 0 #25304d;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.activityOpenButton:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #25304d; }
+.activityOpenButton:active { transform: translateY(2px); box-shadow: 0 2px 0 #25304d; }
+.activityOpenButton:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+.activityOpenIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2.5px solid #25304d;
+  border-radius: 50%;
+  background: white;
+}
+.activityOpenArrow {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid #25304d;
+  border-radius: 50%;
+  background: #ffc93c;
+  color: #25304d;
+  font-size: 15px;
+  text-shadow: none;
+}
+@media (max-width: 640px) {
+  .activityOpenButton {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: space-between;
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activityOpenButton { transition: none; }
+}
+
 /* Teachers' faces under the Extra Credit activities: an "Email" pill under each
    name makes it obvious that clicking a face writes to that teacher. */
 .activityFootnoteText { font-size: 16px; }

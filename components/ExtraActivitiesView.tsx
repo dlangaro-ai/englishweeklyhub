@@ -35,6 +35,14 @@ const iconNameFor = (type?: string): IconName => {
   return "star";
 };
 
+// What the open button says for each kind of activity.
+const openLabelFor = (type?: string) => {
+  if (type === "video") return "Watch the video";
+  if (type === "pdf") return "Open the PDF";
+  if (type === "link") return "Open the website";
+  return "Open the activity";
+};
+
 const CAPS: Record<"link" | "image" | "pdf" | "list" | "audio", number> = { link: 3, image: 3, pdf: 2, list: 5, audio: 3 };
 
 type AddType = "link" | "image" | "pdf" | "list" | "audio" | null;
@@ -415,8 +423,13 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
                     </audio>
                   )}
                   {activity.resourceType !== "image" && activity.resourceType !== "audio" && activity.href && (
-                    <a href={activity.href} target="_blank" rel="noreferrer" className="textLink">
-                      Open resource ↗
+                    <a href={activity.href} target="_blank" rel="noreferrer" className="activityOpenButton">
+                      <span className="activityOpenIcon" aria-hidden="true">
+                        <Icon name={iconNameFor(activity.resourceType)} size={26} />
+                      </span>
+                      <span>{openLabelFor(activity.resourceType)}</span>
+                      <span className="activityOpenArrow" aria-hidden="true">↗</span>
+                      <span className="srOnly"> (opens in a new tab)</span>
                     </a>
                   )}
                 </div>
