@@ -4816,11 +4816,20 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .weekTabButton.isActive .weekTabIcon { background: white; }
 .weekTabButton.isActive .weekTabArrow { opacity: 1; }
 
-.weekTab-summary { --tint: var(--accent); }
-.weekTab-books { --tint: var(--blue); }
-.weekTab-homework { --tint: var(--orange); }
-.weekTab-bonus { --tint: var(--pink); }
-.weekTab-library { --tint: var(--teal); }
+/* --tab is each section's colour (cards set their own --tint, so the
+   section outline on phones uses --tab instead) */
+.weekTab-summary { --tab: var(--accent); }
+.weekTab-books { --tab: var(--blue); }
+.weekTab-homework { --tab: var(--orange); }
+.weekTab-bonus { --tab: var(--pink); }
+.weekTab-library { --tab: var(--teal); }
+.weekTabButton { --tint: var(--tab, var(--accent)); }
+
+/* Wide screens: the open section is beside the buttons, so its arrow
+   points across rather than down */
+@media (min-width: 901px) {
+  .weekTabButton.isActive .weekTabArrow { transform: rotate(-90deg); }
+}
 
 @media (max-height: 640px) {
   .weekTabButtons { position: static; }
@@ -4834,6 +4843,7 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .weekTabs {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 8px;
     margin-top: 16px;
   }
@@ -4866,8 +4876,7 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   /* The button above already shows the section's icon */
   .weekTabPanel .infoIcon { display: none; }
   .weekTabPanel > .infoCard {
-    border: 2px solid var(--tint);
-    border-top-width: 2px;
+    border: 2px solid var(--tab);
     border-radius: 8px 8px 22px 22px;
   }
 }
