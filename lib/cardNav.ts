@@ -24,7 +24,9 @@ function animateScrollTo(targetY: number, duration: number) {
 // so `:target` styling still highlights it).
 export function scrollToCard(anchor: string) {
   const el = document.getElementById(anchor);
-  if (!el) return;
+  // On the week page only one section shows at a time; the others are
+  // reached with their buttons, so don't scroll to a hidden one.
+  if (!el || el.closest("[hidden]")) return;
 
   const scrollMarginTop = parseFloat(getComputedStyle(el).scrollMarginTop || "0");
   const targetY = el.getBoundingClientRect().top + window.scrollY - scrollMarginTop;

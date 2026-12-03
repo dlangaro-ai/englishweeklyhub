@@ -7,6 +7,7 @@ import PublishToggle from "./PublishToggle";
 import InlineTextField from "./InlineTextField";
 import BookExtraImage from "./BookExtraImage";
 import LibraryCard from "./LibraryCard";
+import WeekTabs from "./WeekTabs";
 
 export default function WeekView({
   week,
@@ -37,93 +38,119 @@ export default function WeekView({
         </div>
       </header>
 
-      {/* "What's happening this week" is the main column; the other sections
-          sit beside it in a sidebar on wide screens (stacked below on phones). */}
-      <section className="weekInfoGrid weekWithSidebar">
-        <div className="weekMainColumn">
-        <SummaryCard
-          weekNumber={week.number}
-          summary={week.summary}
-          image={week.summaryImage}
-          imageWidth={week.summaryImageWidth}
-          imageAlign={week.summaryImageAlign}
-          summaryButtons={week.summaryButtons}
-          isEditor={isEditor}
-        />
-        </div>
-
-        <aside className="weekSidebar" aria-label="More for this week">
-        <EditableSection
-          weekNumber={week.number}
-          icon="books"
-          label="BOOKS USED"
-          heading="Books & Pages"
-          field="books"
-          anchorId="books"
-          imageField="bookImage"
-          imageWidthField="bookImageWidth"
-          isList={false}
-          richText={true}
-          maxWords={150}
-          value={week.books}
-          image={week.bookImage}
-          imageWidth={week.bookImageWidth}
-          emptyText="No book information added yet."
-          isEditor={isEditor}
-          cardClassName="infoCardBooks"
-          nextAnchor="homework"
-          extra={
-            <BookExtraImage
-              weekNumber={week.number}
-              image={week.bookImage2}
-              imageWidth={week.bookImage2Width}
-              isEditor={isEditor}
-            />
+      {/* The sections as buttons; only the chosen one's content shows. */}
+      <WeekTabs
+        tabs={[
+          {
+            id: "summary",
+            label: "This week",
+            icon: "sparkle",
+            content: (
+              <SummaryCard
+                weekNumber={week.number}
+                summary={week.summary}
+                image={week.summaryImage}
+                imageWidth={week.summaryImageWidth}
+                imageAlign={week.summaryImageAlign}
+                summaryButtons={week.summaryButtons}
+                isEditor={isEditor}
+              />
+            )
+          },
+          {
+            id: "books",
+            label: "Books & Pages",
+            icon: "books",
+            content: (
+              <EditableSection
+                weekNumber={week.number}
+                icon="books"
+                label="BOOKS USED"
+                heading="Books & Pages"
+                field="books"
+                anchorId="books"
+                imageField="bookImage"
+                imageWidthField="bookImageWidth"
+                isList={false}
+                richText={true}
+                maxWords={150}
+                value={week.books}
+                image={week.bookImage}
+                imageWidth={week.bookImageWidth}
+                emptyText="No book information added yet."
+                isEditor={isEditor}
+                cardClassName="infoCardBooks"
+                extra={
+                  <BookExtraImage
+                    weekNumber={week.number}
+                    image={week.bookImage2}
+                    imageWidth={week.bookImage2Width}
+                    isEditor={isEditor}
+                  />
+                }
+              />
+            )
+          },
+          {
+            id: "homework",
+            label: "Homework",
+            icon: "house",
+            content: (
+              <EditableSection
+                weekNumber={week.number}
+                icon="house"
+                label="HOMEWORK"
+                heading="Homework Pages"
+                field="homework"
+                anchorId="homework"
+                imageField="homeworkImage"
+                imageWidthField="homeworkImageWidth"
+                isList={false}
+                richText={true}
+                maxWords={150}
+                value={week.homework}
+                image={week.homeworkImage}
+                imageWidth={week.homeworkImageWidth}
+                emptyText="No homework this week — enjoy the break!"
+                isEditor={isEditor}
+                cardClassName="infoCardHomework"
+              />
+            )
+          },
+          {
+            id: "bonus",
+            label: "Extra Credit",
+            icon: "gift",
+            content: (
+              <BonusCard
+                weekNumber={week.number}
+                text={week.bonusText}
+                image={week.bonusImage}
+                imageWidth={week.bonusImageWidth}
+                activityCount={week.extraActivities.length}
+                isEditor={isEditor}
+              />
+            )
+          },
+          {
+            id: "library",
+            label: "Resources & Library",
+            icon: "book",
+            content: (
+              <LibraryCard
+                weekNumber={week.number}
+                text={week.libraryText}
+                image={week.libraryImage}
+                imageWidth={week.libraryImageWidth}
+                links={week.libraryLinks ?? []}
+                resourceIds={week.resourceIds ?? []}
+                libraryItems={libraryItems}
+                isEditor={isEditor}
+              />
+            )
           }
-        />
-
-        <EditableSection
-          weekNumber={week.number}
-          icon="house"
-          label="HOMEWORK"
-          heading="Homework Pages"
-          field="homework"
-          anchorId="homework"
-          imageField="homeworkImage"
-          imageWidthField="homeworkImageWidth"
-          isList={false}
-          richText={true}
-          maxWords={150}
-          value={week.homework}
-          image={week.homeworkImage}
-          imageWidth={week.homeworkImageWidth}
-          emptyText="No homework this week — enjoy the break!"
-          isEditor={isEditor}
-          cardClassName="infoCardHomework"
-          nextAnchor="bonus"
-        />
-
-        <BonusCard
-          weekNumber={week.number}
-          text={week.bonusText}
-          image={week.bonusImage}
-          imageWidth={week.bonusImageWidth}
-          activityCount={week.extraActivities.length}
-          isEditor={isEditor}
-        />
-
-        <LibraryCard
-          weekNumber={week.number}
-          text={week.libraryText}
-          image={week.libraryImage}
-          imageWidth={week.libraryImageWidth}
-          links={week.libraryLinks ?? []}
-          resourceIds={week.resourceIds ?? []}
-          libraryItems={libraryItems}
-          isEditor={isEditor}
-        />
-        </aside>
-      </section>
+        ]}
+      />
 
       <Link href="/" className="homepageButton">
         🏠 Homepage
