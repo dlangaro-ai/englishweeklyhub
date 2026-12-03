@@ -96,7 +96,7 @@ const starterWeeks: Week[] = [
     homework: "No homework information added yet",
     bonusText: defaultBonusText,
     libraryText: "",
-    libraryLinks: [{id:"library-1",title:"Grade 5 welcome video",href:"https://example.com/a",resourceType:"link"},{id:"library-2",title:"Classroom rules poster",href:"https://example.com/b.pdf",resourceType:"pdf"}],
+    libraryLinks: [],
     published: true,
     extraActivities: [
       {
@@ -118,7 +118,7 @@ const starterWeeks: Week[] = [
     homework: "Homework coming soon",
     bonusText: defaultBonusText,
     libraryText: "",
-    libraryLinks: [{id:"library-3",title:"Week 2 word game",href:"https://example.com/c",resourceType:"link"}],
+    libraryLinks: [],
     published: true,
     extraActivities: []
   },
@@ -132,7 +132,7 @@ const starterWeeks: Week[] = [
     homework: "Workbook page 7",
     bonusText: defaultBonusText,
     libraryText: "",
-    libraryLinks: [{id:"library-4",title:"People at our school",href:"https://example.com/d",resourceType:"link"},{id:"library-1",title:"Grade 5 welcome video",href:"https://example.com/a",resourceType:"link"}],
+    libraryLinks: [],
     published: true,
     extraActivities: [
       {
