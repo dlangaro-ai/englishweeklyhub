@@ -8,9 +8,6 @@ export type WeekTab = {
   label: string;
   icon: IconName;
   content: ReactNode;
-  // Highlighted button (Extra Credit), with an optional count badge.
-  featured?: boolean;
-  badge?: number;
 };
 
 // Week page: "What's happening this week" (pinned) is always open. The other
@@ -70,7 +67,7 @@ export default function WeekTabs({ pinned, tabs }: { pinned: ReactNode; tabs: We
             <button
               key={tab.id}
               type="button"
-              className={`weekTabButton weekTab-${tab.id}${active ? " isActive" : ""}${tab.featured ? " isFeatured" : ""}`}
+              className={`weekTabButton weekTab-${tab.id}${active ? " isActive" : ""}`}
               aria-expanded={active}
               aria-controls={`week-panel-${tab.id}`}
               style={{ order: index * 2 + 1 }}
@@ -78,11 +75,6 @@ export default function WeekTabs({ pinned, tabs }: { pinned: ReactNode; tabs: We
             >
               <span className="weekTabIcon"><Icon name={tab.icon} size={30} /></span>
               <span className="weekTabLabel">{tab.label}</span>
-              {tab.badge ? (
-                <span className="weekTabBadge" aria-label={`${tab.badge} ${tab.badge === 1 ? "activity" : "activities"}`}>
-                  {tab.badge}
-                </span>
-              ) : null}
               <span className="weekTabArrow" aria-hidden="true">{active ? "▾" : "→"}</span>
             </button>
           );

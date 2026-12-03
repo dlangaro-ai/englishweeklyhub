@@ -116,8 +116,6 @@ export default function WeekView({
             id: "bonus",
             label: "Extra Credit",
             icon: "gift",
-            featured: true,
-            badge: week.extraActivities.length,
             content: (
               <BonusCard
                 weekNumber={week.number}
