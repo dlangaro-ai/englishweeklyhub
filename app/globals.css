@@ -4758,9 +4758,15 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   margin-top: 24px;
 }
 
-.weekTabPanels { grid-area: panel; min-width: 0; }
+.weekTabPanels { grid-area: panel; min-width: 0; display: grid; gap: 16px; }
+.weekTabPinned > .infoCard { margin: 0; }
 .weekTabPanel[hidden] { display: none; }
-.weekTabPanel > .infoCard { margin: 0; animation: aboutFoldOpen 220ms ease; }
+.weekTabPanel { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.weekTabPanel > .infoCard {
+  margin: 0;
+  border: 2px solid var(--tab);
+  animation: aboutFoldOpen 220ms ease;
+}
 
 .weekTabButtons {
   grid-area: buttons;
@@ -4875,10 +4881,8 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .weekTabPanel { margin: -4px 0 8px; }
   /* The button above already shows the section's icon */
   .weekTabPanel .infoIcon { display: none; }
-  .weekTabPanel > .infoCard {
-    border: 2px solid var(--tab);
-    border-radius: 8px 8px 22px 22px;
-  }
+  .weekTabPinned { margin-bottom: 6px; }
+  .weekTabPanel > .infoCard { border-radius: 8px 8px 22px 22px; }
 }
 
 /* Small phones: keep text big enough, trim the padding inside sections */
