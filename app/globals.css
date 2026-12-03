@@ -4745,51 +4745,107 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   transform: translateY(-1px);
 }
 
-/* ── Week page: "What's happening this week" with the other sections
-   (Books, Homework, Extra Credit, Resources) in a sidebar beside it ── */
+/* ── Week page: one section open at a time, the others as buttons in a
+   sidebar beside it (buttons above the content on phones) ── */
 .weekPageShell { width: min(1180px, calc(100% - 32px)); }
 
-.weekInfoGrid.weekWithSidebar {
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+.weekTabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-areas: "panel buttons";
   align-items: start;
   gap: 22px;
+  margin-top: 24px;
 }
 
-.weekMainColumn { display: grid; gap: 18px; min-width: 0; }
-.weekMainColumn .summaryCard { min-height: 100%; }
+.weekTabPanels { grid-area: panel; min-width: 0; }
+.weekTabPanel[hidden] { display: none; }
+.weekTabPanel > .infoCard { margin: 0; animation: aboutFoldOpen 220ms ease; }
 
-.weekSidebar {
+.weekTabButtons {
+  grid-area: buttons;
   display: grid;
-  gap: 14px;
-  min-width: 0;
+  gap: 12px;
   position: sticky;
   top: 16px;
 }
 
-/* Smaller, tighter cards in the sidebar (wide screens only) */
-@media (min-width: 901px) {
-  .weekSidebar .infoCard {
-    min-height: 0;
-    gap: 12px;
-    padding: 18px;
-  }
-  .weekSidebar .infoIcon { flex: 0 0 auto; }
-  .weekSidebar .infoIcon svg { width: 36px; height: 36px; }
-  .weekSidebar .infoCard h2 { margin-top: 6px; font-size: 21px; }
-  .weekSidebar .infoText,
-  .weekSidebar .richTextDisplay { font-size: 15px; }
-  .weekSidebar .bookImage { max-width: 100%; height: auto; }
-  .weekSidebar .infoCardBody { min-width: 0; }
+.weekTabButton {
+  --tint: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px 10px 10px;
+  border: 2px solid color-mix(in srgb, var(--tint) 30%, white);
+  border-radius: 18px;
+  background: white;
+  color: color-mix(in srgb, var(--tint) 55%, var(--ink));
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tint) 35%, white);
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.weekTabButton:hover { transform: translateY(-2px); box-shadow: 0 5px 0 color-mix(in srgb, var(--tint) 40%, white); }
+.weekTabButton:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+
+.weekTabIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tint) 12%, white);
+}
+.weekTabLabel { flex: 1 1 auto; min-width: 0; }
+.weekTabArrow { opacity: 0.5; transition: transform 150ms ease, opacity 150ms ease; }
+.weekTabButton:hover .weekTabArrow { opacity: 1; transform: translateX(3px); }
+
+/* The open section's button is filled in with its colour */
+.weekTabButton.isActive {
+  border-color: var(--tint);
+  background: var(--tint);
+  color: white;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--tint) 60%, #000);
+}
+.weekTabButton.isActive .weekTabIcon { background: white; }
+.weekTabButton.isActive .weekTabArrow { opacity: 1; }
+
+.weekTab-summary { --tint: var(--accent); }
+.weekTab-books { --tint: var(--blue); }
+.weekTab-homework { --tint: var(--orange); }
+.weekTab-bonus { --tint: var(--pink); }
+.weekTab-library { --tint: var(--teal); }
+
+@media (max-height: 640px) {
+  .weekTabButtons { position: static; }
 }
 
-/* Tall sidebars scroll with the page instead of sticking */
-@media (max-height: 760px) {
-  .weekSidebar { position: static; }
-}
-
-/* Tablets and phones: one column again, sidebar cards below this week */
+/* Tablets and phones: buttons in a grid above the open section */
 @media (max-width: 900px) {
   .weekPageShell { width: min(860px, calc(100% - 32px)); }
-  .weekInfoGrid.weekWithSidebar { grid-template-columns: 1fr; }
-  .weekSidebar { position: static; gap: 18px; }
+  .weekTabs {
+    grid-template-columns: 1fr;
+    grid-template-areas: "buttons" "panel";
+    gap: 16px;
+  }
+  .weekTabButtons {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .weekTabButton { min-height: 56px; font-size: 16px; gap: 8px; padding: 8px 10px 8px 8px; }
+  .weekTabIcon { width: 38px; height: 38px; }
+  .weekTabArrow { display: none; }
+  .weekTabPanel { scroll-margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weekTabButton, .weekTabArrow { transition: none; }
+  .weekTabPanel > .infoCard { animation: none; }
 }
