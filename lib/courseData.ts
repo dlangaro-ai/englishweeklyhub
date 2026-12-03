@@ -24,7 +24,7 @@ export type ExtraActivity = {
   title: string;
   description?: string;
   href?: string;
-  resourceType?: "link" | "video" | "pdf" | "activity" | "image" | "list";
+  resourceType?: "link" | "video" | "pdf" | "activity" | "image" | "list" | "audio";
   // Display width in px for an image-type activity (unset = CSS default).
   imageWidth?: number;
 };
