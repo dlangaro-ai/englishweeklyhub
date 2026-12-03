@@ -104,3 +104,25 @@ export async function uploadImage(file: File): Promise<string> {
   const result = await put(pathname, file, { access: "public" });
   return result.url;
 }
+
+// Deletes files this site uploaded (images/, audio/) from Blob storage.
+// Anything else — outside links, YouTube, other sites — is never touched.
+// Best-effort: a failed delete only leaves an unused file behind.
+export async function deleteUploadedFiles(urls: string[]): Promise<void> {
+  if (!blobConfigured()) return;
+
+  const ours = urls.filter((url) => {
+    try {
+      const { hostname, pathname } = new URL(url);
+      return (
+        hostname.endsWith(".public.blob.vercel-storage.com") &&
+        (pathname.startsWith("/images/") || pathname.startsWith("/audio/"))
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  if (ours.length === 0) return;
+  await del(ours).catch((error) => console.error("Could not delete old files:", error));
+}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { EDITOR_COOKIE_NAME, isValidSessionCookie } from "@/lib/auth";
-import { loadWeeks, saveWeeks } from "@/lib/blob";
+import { deleteUploadedFiles, loadWeeks, saveWeeks } from "@/lib/blob";
 import { ExtraActivity, LibraryLink, SummaryButton, Week } from "@/lib/courseData";
 import { normalizeUrl } from "@/lib/normalizeUrl";
 import { sanitizeRichText } from "@/lib/sanitizeHtml";
@@ -80,7 +80,8 @@ const MAX_BY_TYPE: Partial<Record<NonNullable<ExtraActivity["resourceType"]>, nu
   image: 3,
   link: 3,
   pdf: 2,
-  list: 5
+  list: 5,
+  audio: 3
 };
 
 function validateExtraActivities(activities: unknown): string | null {
@@ -215,8 +216,22 @@ export async function PATCH(
       if (updates[key] === null) delete updated[key];
     }
 
+    const previousActivities = weeks[index].extraActivities ?? [];
     weeks[index] = updated as Week;
     await saveWeeks(weeks);
+
+    // When an Extra Credit activity is removed, also delete the image / PDF /
+    // MP3 it uploaded, so storage doesn't fill up with files nothing uses.
+    // Skip any file still used elsewhere on the site, just in case.
+    if ("extraActivities" in updates) {
+      const remaining = new Set((weeks[index].extraActivities ?? []).map((activity) => activity.href));
+      const allData = JSON.stringify(weeks);
+      const removed = previousActivities
+        .map((activity) => activity.href)
+        .filter((href): href is string => Boolean(href) && !remaining.has(href))
+        .filter((href) => !allData.includes(href));
+      await deleteUploadedFiles(removed);
+    }
 
     return NextResponse.json({ ok: true, week: weeks[index] });
   } catch (error) {
