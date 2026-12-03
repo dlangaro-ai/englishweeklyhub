@@ -4766,19 +4766,21 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   top: 16px;
 }
 
-/* Smaller, tighter cards in the sidebar */
-.weekSidebar .infoCard {
-  min-height: 0;
-  gap: 12px;
-  padding: 18px;
+/* Smaller, tighter cards in the sidebar (wide screens only) */
+@media (min-width: 901px) {
+  .weekSidebar .infoCard {
+    min-height: 0;
+    gap: 12px;
+    padding: 18px;
+  }
+  .weekSidebar .infoIcon { flex: 0 0 auto; }
+  .weekSidebar .infoIcon svg { width: 36px; height: 36px; }
+  .weekSidebar .infoCard h2 { margin-top: 6px; font-size: 21px; }
+  .weekSidebar .infoText,
+  .weekSidebar .richTextDisplay { font-size: 15px; }
+  .weekSidebar .bookImage { max-width: 100%; height: auto; }
+  .weekSidebar .infoCardBody { min-width: 0; }
 }
-.weekSidebar .infoIcon { flex: 0 0 auto; }
-.weekSidebar .infoIcon svg { width: 36px; height: 36px; }
-.weekSidebar .infoCard h2 { margin-top: 6px; font-size: 21px; }
-.weekSidebar .infoText,
-.weekSidebar .richTextDisplay { font-size: 15px; }
-.weekSidebar .bookImage { max-width: 100%; height: auto; }
-.weekSidebar .infoCardBody { min-width: 0; }
 
 /* Tall sidebars scroll with the page instead of sticking */
 @media (max-height: 760px) {
@@ -4790,9 +4792,4 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .weekPageShell { width: min(860px, calc(100% - 32px)); }
   .weekInfoGrid.weekWithSidebar { grid-template-columns: 1fr; }
   .weekSidebar { position: static; gap: 18px; }
-  .weekSidebar .infoCard { padding: 26px; gap: 18px; }
-  .weekSidebar .infoIcon svg { width: 48px; height: 48px; }
-  .weekSidebar .infoCard h2 { font-size: inherit; }
-  .weekSidebar .infoText,
-  .weekSidebar .richTextDisplay { font-size: inherit; }
 }
