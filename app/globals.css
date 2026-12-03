@@ -3670,18 +3670,18 @@ a:hover > .activityCountButton,
 .homeExplore .bigNewsGo {
   position: relative;
   z-index: 2;
-  display: flex;
-  width: 100%;
-  min-height: 64px;
+  display: inline-flex;
+  width: auto;
+  min-height: 56px;
   margin-top: 18px;
-  padding-inline: 20px;
+  padding: 6px 10px 6px 24px;
   cursor: pointer;
   gap: 12px;
   overflow: hidden;
   border: 3px solid #25304d;
-  background: linear-gradient(100deg, #7c44dc 0%, #a24de0 50%, #ff6b9d 100%);
+  background: #7c44dc;
   box-shadow: 0 5px 0 #25304d;
-  font-size: 24px;
+  font-size: 20px;
   letter-spacing: 0.04em;
   animation: bigNewsNudge 2.6s ease-in-out infinite;
   text-transform: uppercase;
@@ -3769,7 +3769,7 @@ a:hover > .activityCountButton,
 
 @media (max-width: 640px) {
   .homeExplore .bigNewsMain { padding: 18px 16px 18px; }
-  .homeExplore .bigNewsGo { min-height: 60px; font-size: 21px; gap: 10px; }
+  .homeExplore .bigNewsGo { display: flex; width: 100%; justify-content: center; min-height: 56px; font-size: 19px; gap: 10px; }
   .homeExplore .bigNewsGoHand { font-size: 24px; }
 }
 
