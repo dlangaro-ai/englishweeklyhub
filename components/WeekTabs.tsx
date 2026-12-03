@@ -10,14 +10,15 @@ export type WeekTab = {
   content: ReactNode;
 };
 
-// Week page: the sections (This week, Books, Homework, Extra Credit,
-// Resources) as a column of buttons beside one open section. Only the chosen
-// section's content shows; the others stay as buttons. All sections stay
-// rendered (just hidden), so a teacher's half-finished edit isn't lost when
-// switching. The open section is kept in the URL (#homework) so links and
-// the back button work.
-export default function WeekTabs({ tabs }: { tabs: WeekTab[] }) {
-  const [activeId, setActiveId] = useState(tabs[0]?.id);
+// Week page: "What's happening this week" (pinned) is always open. The other
+// sections (Books, Homework, Extra Credit, Resources) are buttons in a sidebar;
+// tapping one opens its content (under "This week" on wide screens, right
+// under its own button on phones) and tapping it again closes it.
+// Sections stay rendered (just hidden), so a teacher's half-finished edit
+// isn't lost when switching. The open section is kept in the URL (#homework)
+// so links and the back button work.
+export default function WeekTabs({ pinned, tabs }: { pinned: ReactNode; tabs: WeekTab[] }) {
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
     function fromHash() {
@@ -34,25 +35,32 @@ export default function WeekTabs({ tabs }: { tabs: WeekTab[] }) {
   }, [tabs]);
 
   function choose(id: string, button: HTMLButtonElement) {
-    setActiveId(id);
-    window.history.replaceState(null, "", `#${id}`);
-    // On phones each section opens right under its own button. Opening one
-    // closes the one above, which can shift the page, so bring the tapped
-    // button (with its section under it) back to the top of the screen.
-    if (window.matchMedia("(max-width: 900px)").matches) {
-      requestAnimationFrame(() => {
-        const top = button.getBoundingClientRect().top;
-        const navHeight = parseFloat(getComputedStyle(button).scrollMarginTop || "0");
-        if (top < navHeight || top > window.innerHeight * 0.4) {
-          button.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      });
-    }
+    const next = activeId === id ? null : id;
+    setActiveId(next);
+    const url = `${window.location.pathname}${window.location.search}${next ? `#${next}` : ""}`;
+    window.history.replaceState(null, "", url);
+    if (!next) return;
+
+    requestAnimationFrame(() => {
+      const isPhone = window.matchMedia("(max-width: 900px)").matches;
+      // Phones: the section opens under its button; opening one closes the
+      // one above, which can shift the page, so bring the button back up.
+      // Wide screens: the section opens under "This week"; scroll to it if
+      // it's below the screen.
+      const target = isPhone ? button : document.getElementById(`week-panel-${next}`);
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const navHeight = parseFloat(getComputedStyle(target).scrollMarginTop || "0");
+      const outOfView = isPhone
+        ? rect.top < navHeight || rect.top > window.innerHeight * 0.4
+        : rect.top > window.innerHeight * 0.7 || rect.top < navHeight;
+      if (outOfView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   return (
     <section className="weekTabs">
-      <nav className="weekTabButtons" aria-label="Sections of this week">
+      <nav className="weekTabButtons" aria-label="More for this week">
         {tabs.map((tab, index) => {
           const active = tab.id === activeId;
           return (
@@ -62,7 +70,7 @@ export default function WeekTabs({ tabs }: { tabs: WeekTab[] }) {
               className={`weekTabButton weekTab-${tab.id}${active ? " isActive" : ""}`}
               aria-expanded={active}
               aria-controls={`week-panel-${tab.id}`}
-              style={{ order: index * 2 }}
+              style={{ order: index * 2 + 1 }}
               onClick={(event) => choose(tab.id, event.currentTarget)}
             >
               <span className="weekTabIcon"><Icon name={tab.icon} size={30} /></span>
@@ -73,14 +81,15 @@ export default function WeekTabs({ tabs }: { tabs: WeekTab[] }) {
         })}
       </nav>
 
+      {/* On phones these slot in under their buttons (see the CSS "order"). */}
       <div className="weekTabPanels">
-        {/* On phones these slot in under their buttons (see the CSS "order"). */}
+        <div className="weekTabPinned" style={{ order: 0 }}>{pinned}</div>
         {tabs.map((tab, index) => (
           <div
             key={tab.id}
             id={`week-panel-${tab.id}`}
             className={`weekTabPanel weekTab-${tab.id}`}
-            style={{ order: index * 2 + 1 }}
+            style={{ order: index * 2 + 2 }}
             hidden={tab.id !== activeId}
           >
             {tab.content}

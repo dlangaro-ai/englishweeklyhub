@@ -38,25 +38,20 @@ export default function WeekView({
         </div>
       </header>
 
-      {/* The sections as buttons; only the chosen one's content shows. */}
+      {/* "This week" always open; the other sections as buttons that open them. */}
       <WeekTabs
+        pinned={
+          <SummaryCard
+            weekNumber={week.number}
+            summary={week.summary}
+            image={week.summaryImage}
+            imageWidth={week.summaryImageWidth}
+            imageAlign={week.summaryImageAlign}
+            summaryButtons={week.summaryButtons}
+            isEditor={isEditor}
+          />
+        }
         tabs={[
-          {
-            id: "summary",
-            label: "This week",
-            icon: "sparkle",
-            content: (
-              <SummaryCard
-                weekNumber={week.number}
-                summary={week.summary}
-                image={week.summaryImage}
-                imageWidth={week.summaryImageWidth}
-                imageAlign={week.summaryImageAlign}
-                summaryButtons={week.summaryButtons}
-                isEditor={isEditor}
-              />
-            )
-          },
           {
             id: "books",
             label: "Books & Pages",
