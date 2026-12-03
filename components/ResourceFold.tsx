@@ -16,11 +16,14 @@ const TYPES: Record<"link" | "image" | "pdf", { icon: IconName; label: string }>
 export default function ResourceFold({
   link,
   weekNumbers,
+  units,
   isEditor,
   weekOptions
 }: {
   link: LibraryLink;
   weekNumbers: number[];
+  // The unit(s) of the weeks this resource is used in, shown next to its title.
+  units: string[];
   isEditor: boolean;
   weekOptions: WeekOption[];
 }) {
@@ -33,7 +36,16 @@ export default function ResourceFold({
       <summary className="activityFoldSummary">
         <span className="activityIndex"><Icon name={type.icon} size={30} /></span>
         <span className="activityType activityTypeButton">{type.label}</span>
-        <span className="activityFoldTitle">{title}</span>
+        <span className="activityFoldTitle">
+          {title}
+          {units.length > 0 && (
+            <span className="resourceUnitTags">
+              {units.map((unit) => (
+                <span key={unit} className="resourceUnitTag">{unit}</span>
+              ))}
+            </span>
+          )}
+        </span>
         <span className="aboutFoldChevron" aria-hidden="true">▾</span>
       </summary>
       <div className="activityFoldBody">
