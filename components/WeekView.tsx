@@ -18,7 +18,7 @@ export default function WeekView({
   libraryItems?: LibraryLink[];
 }) {
   return (
-    <main className="shell narrow">
+    <main className="shell weekPageShell">
       <Link href="/weeks" className="backLink">← All weeks</Link>
 
       <header className="weekHero simpleWeekHero weekPageHero">
@@ -37,7 +37,10 @@ export default function WeekView({
         </div>
       </header>
 
-      <section className="weekInfoGrid">
+      {/* "What's happening this week" is the main column; the other sections
+          sit beside it in a sidebar on wide screens (stacked below on phones). */}
+      <section className="weekInfoGrid weekWithSidebar">
+        <div className="weekMainColumn">
         <SummaryCard
           weekNumber={week.number}
           summary={week.summary}
@@ -47,7 +50,9 @@ export default function WeekView({
           summaryButtons={week.summaryButtons}
           isEditor={isEditor}
         />
+        </div>
 
+        <aside className="weekSidebar" aria-label="More for this week">
         <EditableSection
           weekNumber={week.number}
           icon="books"
@@ -117,6 +122,7 @@ export default function WeekView({
           libraryItems={libraryItems}
           isEditor={isEditor}
         />
+        </aside>
       </section>
 
       <Link href="/" className="homepageButton">

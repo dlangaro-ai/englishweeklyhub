@@ -4744,3 +4744,55 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   background: #4b43c4;
   transform: translateY(-1px);
 }
+
+/* ── Week page: "What's happening this week" with the other sections
+   (Books, Homework, Extra Credit, Resources) in a sidebar beside it ── */
+.weekPageShell { width: min(1180px, calc(100% - 32px)); }
+
+.weekInfoGrid.weekWithSidebar {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  align-items: start;
+  gap: 22px;
+}
+
+.weekMainColumn { display: grid; gap: 18px; min-width: 0; }
+.weekMainColumn .summaryCard { min-height: 100%; }
+
+.weekSidebar {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  position: sticky;
+  top: 16px;
+}
+
+/* Smaller, tighter cards in the sidebar */
+.weekSidebar .infoCard {
+  min-height: 0;
+  gap: 12px;
+  padding: 18px;
+}
+.weekSidebar .infoIcon { flex: 0 0 auto; }
+.weekSidebar .infoIcon svg { width: 36px; height: 36px; }
+.weekSidebar .infoCard h2 { margin-top: 6px; font-size: 21px; }
+.weekSidebar .infoText,
+.weekSidebar .richTextDisplay { font-size: 15px; }
+.weekSidebar .bookImage { max-width: 100%; height: auto; }
+.weekSidebar .infoCardBody { min-width: 0; }
+
+/* Tall sidebars scroll with the page instead of sticking */
+@media (max-height: 760px) {
+  .weekSidebar { position: static; }
+}
+
+/* Tablets and phones: one column again, sidebar cards below this week */
+@media (max-width: 900px) {
+  .weekPageShell { width: min(860px, calc(100% - 32px)); }
+  .weekInfoGrid.weekWithSidebar { grid-template-columns: 1fr; }
+  .weekSidebar { position: static; gap: 18px; }
+  .weekSidebar .infoCard { padding: 26px; gap: 18px; }
+  .weekSidebar .infoIcon svg { width: 48px; height: 48px; }
+  .weekSidebar .infoCard h2 { font-size: inherit; }
+  .weekSidebar .infoText,
+  .weekSidebar .richTextDisplay { font-size: inherit; }
+}
