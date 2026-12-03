@@ -180,6 +180,15 @@ const ICONS = {
       <path d="M24 21h9M24 31h9" stroke={NAVY} strokeWidth="2.5" />
     </>
   ),
+  headphones: (
+    <>
+      <path d="M9 29v-5a15 15 0 0 1 30 0v5" fill="none" stroke={NAVY} strokeWidth="5" />
+      <path d="M9 29v-5a15 15 0 0 1 30 0v5" fill="none" stroke={PURPLE} strokeWidth="2" />
+      <rect x="5" y="26" width="10" height="15" rx="4" fill={PINK} />
+      <rect x="33" y="26" width="10" height="15" rx="4" fill={PINK} />
+      <path d="M8.5 30v6" stroke={WHITE} strokeWidth="2.5" opacity="0.7" />
+    </>
+  ),
   star: <path d={starPath(24, 25, 18)} fill={YELLOW} />,
   bulb: (
     <>

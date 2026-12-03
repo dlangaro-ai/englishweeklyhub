@@ -12,6 +12,8 @@ import ImageSizeControl from "./ImageSizeControl";
 import ActivityImageSize from "./ActivityImageSize";
 import ListActivityEditor from "./ListActivityEditor";
 import Icon, { IconName } from "./Icon";
+import { upload } from "@vercel/blob/client";
+import { MAX_AUDIO_BYTES, MAX_AUDIO_MB } from "@/lib/audio";
 
 const iconFor = (type?: string) => {
   if (type === "video") return "▶️";
@@ -19,6 +21,7 @@ const iconFor = (type?: string) => {
   if (type === "link") return "🔗";
   if (type === "image") return "🖼️";
   if (type === "list") return "📋";
+  if (type === "audio") return "🎧";
   return "⭐";
 };
 
@@ -28,12 +31,13 @@ const iconNameFor = (type?: string): IconName => {
   if (type === "link") return "link";
   if (type === "image") return "picture";
   if (type === "list") return "list";
+  if (type === "audio") return "headphones";
   return "star";
 };
 
-const CAPS: Record<"link" | "image" | "pdf" | "list", number> = { link: 3, image: 3, pdf: 2, list: 5 };
+const CAPS: Record<"link" | "image" | "pdf" | "list" | "audio", number> = { link: 3, image: 3, pdf: 2, list: 5, audio: 3 };
 
-type AddType = "link" | "image" | "pdf" | "list" | null;
+type AddType = "link" | "image" | "pdf" | "list" | "audio" | null;
 
 export default function ExtraActivitiesView({ week, isEditor }: { week: Week; isEditor: boolean }) {
   const router = useRouter();
@@ -45,6 +49,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
   const [file, setFile] = useState<File | null>(null);
   const [imageWidth, setImageWidth] = useState<number | undefined>(undefined);
   const [saving, setSaving] = useState(false);
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [savingSizeId, setSavingSizeId] = useState<string | null>(null);
   const [editingListId, setEditingListId] = useState<string | null>(null);
@@ -119,6 +124,33 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
           throw new Error(result.error ?? "Upload failed.");
         }
         href = (await uploadResponse.json()).url;
+      } else if (addingType === "audio") {
+        if (!file) {
+          alert("Please choose an MP3 file.");
+          setSaving(false);
+          return;
+        }
+        const isMp3 = file.type === "audio/mpeg" || file.type === "audio/mp3" || /\.mp3$/i.test(file.name);
+        if (!isMp3) {
+          alert("Please choose an MP3 file.");
+          setSaving(false);
+          return;
+        }
+        if (file.size > MAX_AUDIO_BYTES) {
+          alert(`This file is too big. Please use an MP3 under ${MAX_AUDIO_MB} MB.`);
+          setSaving(false);
+          return;
+        }
+        // Sent straight from the browser to storage (bigger files allowed).
+        const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
+        setUploadPercent(0);
+        const blob = await upload(`audio/${safeName}`, file, {
+          access: "public",
+          handleUploadUrl: "/api/upload/audio",
+          contentType: "audio/mpeg",
+          onUploadProgress: ({ percentage }) => setUploadPercent(Math.round(percentage))
+        });
+        href = blob.url;
       } else if (addingType === "link" && !href) {
         alert("Please add a link.");
         setSaving(false);
@@ -141,11 +173,12 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
       alert(error instanceof Error ? error.message : "Something went wrong.");
     } finally {
       setSaving(false);
+      setUploadPercent(null);
     }
   }
 
   async function handleRemove(activityId: string) {
-    if (!confirm("Remove this activity?")) return;
+    if (!confirm("Remove this activity? Any file it uploaded will be deleted too.")) return;
 
     setRemovingId(activityId);
 
@@ -217,7 +250,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
 
       {isEditor && (
         <div className="addActivityBar">
-          {(["link", "image", "pdf", "list"] as const).map((type) => {
+          {(["link", "image", "pdf", "list", "audio"] as const).map((type) => {
             const count = counts[type] ?? 0;
             const atCap = count >= CAPS[type];
             return (
@@ -265,12 +298,26 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             />
           )}
+          {addingType === "audio" && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="audio/mpeg,.mp3"
+                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              />
+              <p className="audioHint">
+                MP3 only, up to {MAX_AUDIO_MB} MB. Tip: export speech as mono, 64 kbps (about 0.5 MB per minute).
+              </p>
+              {filePreview && <audio className="activityAudio" controls src={filePreview} />}
+            </>
+          )}
           {addingType === "image" && filePreview && (
             <ImageSizeControl src={filePreview} width={imageWidth} onChange={setImageWidth} />
           )}
           <div className="editActions">
             <button className="primaryButton" type="button" onClick={handleAdd} disabled={saving}>
-              {saving ? "Saving…" : "Add"}
+              {saving ? (uploadPercent !== null ? `Uploading… ${uploadPercent}%` : "Saving…") : "Add"}
             </button>
             <button className="cancelButton" type="button" onClick={cancelAdding} disabled={saving}>
               Cancel
@@ -356,7 +403,18 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
                       )}
                     </>
                   )}
-                  {activity.resourceType !== "image" && activity.href && (
+                  {activity.resourceType === "audio" && activity.href && (
+                    <audio
+                      className="activityAudio"
+                      controls
+                      preload="none"
+                      controlsList="nodownload"
+                      src={activity.href}
+                    >
+                      Your browser can&apos;t play this audio.
+                    </audio>
+                  )}
+                  {activity.resourceType !== "image" && activity.resourceType !== "audio" && activity.href && (
                     <a href={activity.href} target="_blank" rel="noreferrer" className="textLink">
                       Open resource ↗
                     </a>
