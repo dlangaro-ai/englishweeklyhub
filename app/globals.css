@@ -3675,14 +3675,62 @@ a:hover > .activityCountButton,
   min-height: 52px;
   margin-top: 16px;
   padding-inline: 20px;
-  background: #7c44dc;
-  box-shadow: none;
-  font-size: 20px;
+  gap: 12px;
+  overflow: hidden;
+  border: 3px solid #25304d;
+  background: linear-gradient(100deg, #7c44dc 0%, #a24de0 50%, #ff6b9d 100%);
+  box-shadow: 0 5px 0 #25304d;
+  font-size: 22px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(37, 48, 77, 0.35);
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 }
 
-.homeExplore .bigNewsGo:hover { background: #6d37c9; transform: none; }
+/* A soft shine that sweeps across the button every few seconds */
+.homeExplore .bigNewsGo::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  animation: bigNewsShine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* The arrow sits in a little yellow circle and slides forward on hover */
+.homeExplore .bigNewsGoArrow {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid #25304d;
+  border-radius: 50%;
+  background: #ffc93c;
+  color: #25304d;
+  font-size: 20px;
+  text-shadow: none;
+  transition: transform 180ms ease;
+}
+
+.homeExplore .bigNewsGo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #25304d;
+  filter: brightness(1.06);
+}
+.homeExplore .bigNewsGo:hover .bigNewsGoArrow { transform: translateX(5px); }
+.homeExplore .bigNewsGo:active { transform: translateY(3px); box-shadow: 0 2px 0 #25304d; }
+.homeExplore .bigNewsGo:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+
+@keyframes bigNewsShine {
+  0%, 55% { left: -40%; }
+  100% { left: 120%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeExplore .bigNewsGo::after { animation: none; display: none; }
+}
 
 @media (max-width: 640px) {
   .homeExplore .bigNewsMain { padding: 18px 16px 18px; }
