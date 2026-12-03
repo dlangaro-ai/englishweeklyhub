@@ -4960,53 +4960,69 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .weekTabButtons { position: static; }
 }
 
-/* Tablets and phones: an accordion. One full-width button per row, and the
-   open section appears right under its own button. The two containers are
-   flattened (display: contents) so buttons and sections can interleave. */
+/* Tablets and phones: "This week" on the left with a narrow column of icon
+   buttons (short label underneath) on its right. The open section appears
+   below both, full width. The panels container is flattened (display:
+   contents) so "This week" and the open section can sit in different rows. */
 @media (max-width: 900px) {
-  .weekPageShell { width: min(860px, calc(100% - 32px)); }
+  .weekPageShell { width: min(860px, calc(100% - 24px)); }
   .weekTabs {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr) 78px;
+    grid-template-areas: none;
     align-items: stretch;
-    gap: 8px;
+    gap: 10px;
     margin-top: 16px;
   }
-  .weekTabButtons,
   .weekTabPanels { display: contents; }
-  .weekTabButtons { position: static; }
+  .weekTabPinned { grid-column: 1; grid-row: 1; min-width: 0; display: grid; }
+  .weekTabButtons {
+    grid-column: 2;
+    grid-row: 1;
+    grid-area: auto;
+    gap: 8px;
+    align-content: start;
+    position: static;
+  }
+  .weekTabPanel { grid-column: 1 / -1; grid-row: 2; align-self: start; }
 
   .weekTabButton {
-    min-height: 46px;
-    gap: 10px;
-    padding: 5px 14px 5px 6px;
-    border-radius: 14px;
-    font-size: 16px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 72px;
+    padding: 8px 4px 7px;
+    border-radius: 16px;
+    font-size: 12px;
+    line-height: 1.15;
+    text-align: center;
     box-shadow: 0 2px 0 color-mix(in srgb, var(--tint) 35%, white);
-    scroll-margin-top: calc(var(--nav-h) + 10px);
   }
-  .weekTabIcon { width: 34px; height: 34px; border-radius: 10px; }
-  .weekTabIcon svg { width: 24px; height: 24px; }
-  .weekTabLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .weekTabArrow { opacity: 1; font-size: 17px; }
+  .weekTabIcon { width: 36px; height: 36px; border-radius: 11px; }
+  .weekTabIcon svg { width: 26px; height: 26px; }
+  .weekTabLabel { flex: 0 0 auto; overflow-wrap: anywhere; }
+  .weekTabArrow { display: none; }
   .weekTabButton:hover { transform: none; }
+  .weekTabButton.isActive { box-shadow: 0 2px 0 color-mix(in srgb, var(--tint) 60%, #000); }
 
-  /* The open section hangs off its button, outlined in the same colour */
-  .weekTabButton.isActive {
-    border-bottom-left-radius: 6px;
-    border-bottom-right-radius: 6px;
-    box-shadow: 0 2px 0 color-mix(in srgb, var(--tint) 60%, #000);
-  }
-  .weekTabPanel { margin: -4px 0 8px; }
-  /* The button above already shows the section's icon */
+  /* "This week" is narrower here, so tighten it a little */
+  .weekTabPinned > .infoCard { min-height: 0; padding: 18px 16px; gap: 12px; }
+  .weekTabPinned .infoIcon { width: 52px; height: 52px; }
+  .weekTabPinned .infoIcon svg { width: 34px; height: 34px; }
+  .weekTabPinned .infoCard h2 { font-size: 22px; }
+
+  /* The open section: full width, outlined in its button's colour */
+  .weekTabPanel { scroll-margin-top: calc(var(--nav-h) + 10px); }
+  /* The button already shows the section's icon */
   .weekTabPanel .infoIcon { display: none; }
-  .weekTabPinned { margin-bottom: 6px; }
-  .weekTabPanel > .infoCard { border-radius: 8px 8px 22px 22px; }
 }
 
-/* Small phones: keep text big enough, trim the padding inside sections */
+/* Small phones: slimmer button column, trimmed padding inside sections */
 @media (max-width: 400px) {
-  .weekTabButton { font-size: 15px; }
+  .weekTabs { grid-template-columns: minmax(0, 1fr) 70px; gap: 8px; }
+  .weekTabButton { font-size: 11px; min-height: 66px; }
+  .weekTabIcon { width: 32px; height: 32px; }
+  .weekTabIcon svg { width: 24px; height: 24px; }
+  .weekTabPinned .infoCard h2 { font-size: 20px; }
   .weekTabPanel > .infoCard { padding: 18px 16px; }
 }
 
