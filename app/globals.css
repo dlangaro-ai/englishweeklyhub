@@ -4891,7 +4891,62 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .weekTabPanel > .infoCard { padding: 18px 16px; }
 }
 
+/* Extra Credit stands out: a sticker in the site's style (bright fill, chunky
+   navy outline and edge, like the homepage "Check it out!" button), a yellow
+   count badge, and a gift that gives a little wiggle now and then. */
+.weekTabButton.isFeatured {
+  --tab: var(--pink);
+  border: 3px solid #25304d;
+  background: linear-gradient(100deg, #ff6b9d 0%, #ff8a3d 100%);
+  color: white;
+  text-shadow: 0 2px 0 rgba(37, 48, 77, 0.3);
+  box-shadow: 0 4px 0 #25304d;
+}
+.weekTabButton.isFeatured:hover { box-shadow: 0 6px 0 #25304d; }
+.weekTabButton.isFeatured .weekTabIcon {
+  border: 2.5px solid #25304d;
+  background: white;
+  animation: weekGiftWiggle 3s ease-in-out infinite;
+}
+.weekTabButton.isFeatured .weekTabArrow { opacity: 1; }
+.weekTabButton.isFeatured.isActive {
+  background: linear-gradient(100deg, #f0508a 0%, #f07a2a 100%);
+  box-shadow: 0 2px 0 #25304d;
+  transform: translateY(2px);
+}
+
+.weekTabBadge {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 2.5px solid #25304d;
+  border-radius: 999px;
+  background: #ffc93c;
+  color: #25304d;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: none;
+}
+
+@keyframes weekGiftWiggle {
+  0%, 80%, 100% { transform: rotate(0); }
+  84% { transform: rotate(-12deg); }
+  88% { transform: rotate(10deg); }
+  92% { transform: rotate(-6deg); }
+  96% { transform: rotate(4deg); }
+}
+
+@media (max-width: 900px) {
+  .weekTabButton.isFeatured { box-shadow: 0 3px 0 #25304d; }
+  .weekTabButton.isFeatured.isActive { transform: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+  .weekTabBadge { min-width: 26px; height: 26px; font-size: 14px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .weekTabButton, .weekTabArrow { transition: none; }
   .weekTabPanel > .infoCard { animation: none; }
+  .weekTabButton.isFeatured .weekTabIcon { animation: none; }
 }
