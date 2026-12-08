@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LibraryLink } from "@/lib/courseData";
 import { normalizeUrl } from "@/lib/normalizeUrl";
 import Icon from "./Icon";
@@ -38,10 +37,6 @@ export default function WeekLibraryCard({ tumble, books }: { tumble?: LibraryLin
             ))}
           </ul>
         )}
-
-        <Link href="/library" className="textLink weekLibraryMore">
-          Go to the Library page →
-        </Link>
       </div>
     </article>
   );

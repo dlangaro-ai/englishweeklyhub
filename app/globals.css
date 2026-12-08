@@ -5275,8 +5275,3 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .weekLibraryBooks a:hover {
   border-color: var(--accent);
 }
-
-.weekLibraryMore {
-  display: inline-block;
-  margin-top: 16px;
-}
