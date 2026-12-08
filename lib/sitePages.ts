@@ -15,7 +15,7 @@ export const SITE_PAGES: { href: string; label: string; icon: IconName; tint: st
 ];
 
 // Parts of one week a button can jump to (from that week's "What's happening
-// this week" message): its Books, Homework and Library boxes, and its Extra
+// this week" message): its Books, Homework, Resources and Library boxes, and its Extra
 // Credit activities page.
 export function weekSectionPages(weekNumber: number): { href: string; label: string; icon: IconName; tint: string }[] {
   const base = `/week/${weekNumber}`;
@@ -23,6 +23,7 @@ export function weekSectionPages(weekNumber: number): { href: string; label: str
     { href: `${base}#books`, label: "Books & Pages", icon: "books", tint: "navBlue" },
     { href: `${base}#homework`, label: "Homework", icon: "house", tint: "navOrange" },
     { href: `${base}/skills`, label: "Extra Credit Activities", icon: "gift", tint: "navPink" },
-    { href: `${base}#library`, label: "Library", icon: "book", tint: "navBlue" }
+    { href: `${base}#resources`, label: "Resources", icon: "book", tint: "navBlue" },
+    { href: `${base}#library`, label: "Library", icon: "libraryBook", tint: "navPurple" }
   ];
 }

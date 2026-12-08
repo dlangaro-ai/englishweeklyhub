@@ -4947,7 +4947,8 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .weekTab-books { --tab: var(--blue); }
 .weekTab-homework { --tab: var(--orange); }
 .weekTab-bonus { --tab: var(--pink); }
-.weekTab-library { --tab: var(--teal); }
+.weekTab-resources { --tab: var(--teal); }
+.weekTab-library { --tab: var(--accent); }
 .weekTabButton { --tint: var(--tab, var(--accent)); }
 
 /* Wide screens: the open section is beside the buttons, so its arrow
@@ -5242,4 +5243,40 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .formError {
   color: #c0392b;
   font-weight: 700;
+}
+
+/* ── Week page: Library section ── */
+.weekLibraryTumble {
+  display: inline-block;
+  margin-top: 6px;
+  text-decoration: none;
+}
+
+.weekLibraryBooks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekLibraryBooks a {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.weekLibraryBooks a:hover {
+  border-color: var(--accent);
+}
+
+.weekLibraryMore {
+  display: inline-block;
+  margin-top: 16px;
 }

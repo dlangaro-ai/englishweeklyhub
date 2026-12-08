@@ -176,21 +176,21 @@ export default function LibraryCard({
 
   return (
     <article
-      id="library"
+      id="resources"
       className="infoCard infoCardLibrary cardClickable"
       onClick={!editingText && !pickerOpen ? (event) => goToNextCard(event, "summary") : undefined}
     >
       <span className="infoIcon"><Icon name="book" size={48} /></span>
       <div className="infoCardBody">
         <div className="infoCardHead">
-          <p className="infoLabel">RESOURCES & LIBRARY</p>
+          <p className="infoLabel">RESOURCES</p>
           {isEditor && !editingText && (
             <button className="editButton" type="button" onClick={startEditingText}>
               ✏️ Edit
             </button>
           )}
         </div>
-        <h2>Resources & Library</h2>
+        <h2>Resources</h2>
 
         {editingText ? (
           <div className="editForm">
@@ -311,7 +311,7 @@ export default function LibraryCard({
                         className="removeButton"
                         onClick={() => handleDetach(link.id)}
                         disabled={attachingId === link.id}
-                        title="Take off this week (stays in the library)"
+                        title="Take off this week (stays on the Resources page)"
                       >
                         {attachingId === link.id ? "…" : "✕"}
                       </button>
@@ -335,7 +335,7 @@ export default function LibraryCard({
                   onClick={() => setPickerOpen(true)}
                   disabled={atCap}
                 >
-                  📚 Add from library ({resourceIds.length}/{MAX_LINKS})
+                  📎 Add a resource ({resourceIds.length}/{MAX_LINKS})
                 </button>
                 <Link href="/resources" className="addActivityButton">
                   Manage resources →

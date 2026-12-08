@@ -45,8 +45,8 @@ function weekHits(week: Week, query: string): SearchHit[] {
   add("Books", stripHtml(week.books), `${weekHref}#books`);
   add("Homework", stripHtml(week.homework), `${weekHref}#homework`);
   add("Extra Credit Activities", week.bonusText, `${weekHref}#bonus`);
-  add("Resources & Library", stripHtml(week.libraryText), `${weekHref}#library`);
-  (week.libraryLinks ?? []).forEach((link) => add("Resources & Library", link.title, `${weekHref}#library`));
+  add("Resources", stripHtml(week.libraryText), `${weekHref}#resources`);
+  (week.libraryLinks ?? []).forEach((link) => add("Resources", link.title, `${weekHref}#resources`));
   week.extraActivities.forEach((activity) => {
     add("Extra Credit Activities", activity.title, `${weekHref}/skills`);
     add("Extra Credit Activities", stripHtml(activity.description ?? ""), `${weekHref}/skills`);
