@@ -5297,3 +5297,54 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   color: var(--muted);
   cursor: pointer;
 }
+
+/* ── Book covers ── */
+.libraryBookCover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(28, 36, 67, 0.12);
+}
+
+.libraryCoverPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.libraryCoverPicker .libraryBookTools {
+  padding: 0;
+}
+
+.libraryCoverPreview {
+  width: 90px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.weekLibraryBooks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weekLibraryCover {
+  width: 26px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.libraryBookEditing {
+  grid-column: span 2;
+}
+
+@media (max-width: 400px) {
+  .libraryBookEditing {
+    grid-column: 1 / -1;
+  }
+}

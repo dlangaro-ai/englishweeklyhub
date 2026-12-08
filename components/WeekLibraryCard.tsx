@@ -81,7 +81,13 @@ export default function WeekLibraryCard({
               {weekBooks.map((book) => (
                 <li key={book.id}>
                   <a href={normalizeUrl(book.href)} target="_blank" rel="noreferrer">
-                    <span aria-hidden="true">📖</span> {book.title} ↗
+                    {book.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={book.image} alt="" className="weekLibraryCover" />
+                    ) : (
+                      <span aria-hidden="true">📖</span>
+                    )}{" "}
+                    {book.title} ↗
                   </a>
                   {isEditor && (
                     <button
