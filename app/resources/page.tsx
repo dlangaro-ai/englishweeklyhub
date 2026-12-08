@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getAllWeeks } from "@/lib/getWeeks";
-import { isTumbleLibrary, loadLibrary } from "@/lib/library";
+import { isLibraryPageItem, loadLibrary } from "@/lib/library";
 import { EDITOR_COOKIE_NAME, isValidSessionCookie } from "@/lib/auth";
 import { LibraryAddBar } from "@/components/ResourceAdmin";
 import ResourceFold from "@/components/ResourceFold";
@@ -23,7 +23,7 @@ export default async function ResourcesPage() {
   const isEditor = isValidSessionCookie(cookieStore.get(EDITOR_COOKIE_NAME)?.value);
 
   const items: LibraryLink[] = library
-    .filter((item) => !isTumbleLibrary(item))
+    .filter((item) => !isLibraryPageItem(item))
     .sort((a, b) => idTimestamp(b.id) - idTimestamp(a.id));
 
   // Which weeks each item is used in (students only see published weeks).

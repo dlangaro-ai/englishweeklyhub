@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
   }
 
   const item: LibraryLink = { id: `library-${Date.now()}`, title, href, resourceType };
+  if (body.section === "library") item.section = "library";
 
   if (typeof body.image === "string" && /^https:\/\//i.test(body.image)) {
     item.image = body.image;

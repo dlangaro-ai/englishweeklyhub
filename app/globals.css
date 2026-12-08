@@ -5030,3 +5030,216 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
   .weekTabButton, .weekTabArrow { transition: none; }
   .weekTabPanel > .infoCard { animation: none; }
 }
+
+/* ── Library page: two big, clickable choices ── */
+.libraryChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.libraryChoice {
+  --tint: var(--blue);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 24px 28px;
+  border: 2px solid color-mix(in srgb, var(--tint) 30%, white);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--tint) 8%, white);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(28, 36, 67, 0.06);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.libraryChoiceMain {
+  --tint: var(--accent);
+}
+
+.libraryChoice:hover,
+.libraryChoice:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(28, 36, 67, 0.12);
+}
+
+.libraryChoiceIcon {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tint);
+}
+
+.libraryChoicePicture {
+  width: 100%;
+  max-width: 240px;
+  max-height: 140px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.libraryChoiceTitle {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.libraryChoiceText {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.libraryChoiceButton {
+  margin-top: auto;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.libraryTeacherTools {
+  margin-top: 36px;
+}
+
+.libraryTeacherTools h2 {
+  font-size: 20px;
+}
+
+/* ── Library page: books (title + link) ── */
+.libraryBooks {
+  margin-top: 36px;
+}
+
+.libraryBooksTitle {
+  font-size: 24px;
+  margin: 0 0 14px;
+}
+
+.libraryBookGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.libraryBook {
+  --res: var(--accent);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid color-mix(in srgb, var(--res) 30%, white);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--res) 9%, white);
+  overflow: hidden;
+}
+
+.libraryBook.resBlue { --res: var(--blue); }
+.libraryBook.resSun { --res: var(--sunny); }
+.libraryBook.resPink { --res: var(--pink); }
+.libraryBook.resPurple { --res: var(--accent); }
+
+.libraryBookLink {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.libraryBookLink:hover .libraryBookOpen,
+.libraryBookLink:focus-visible .libraryBookOpen {
+  text-decoration: underline;
+}
+
+.libraryBookIcon {
+  font-size: 30px;
+}
+
+.libraryBookName {
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.libraryBookOpen {
+  margin-top: auto;
+  color: color-mix(in srgb, var(--res) 75%, black);
+  font-weight: 800;
+}
+
+.libraryBookTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 14px;
+}
+
+.libraryBookTools button,
+.libraryBookForm button {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.libraryBookForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.libraryBookForm input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.libraryBookEditing .libraryBookTools {
+  padding: 0;
+}
+
+.libraryBookAdd {
+  margin-top: 18px;
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.libraryBookAddTitle {
+  margin: 0;
+  font-weight: 800;
+}
+
+.libraryBookAdd button[type="submit"] {
+  align-self: flex-start;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+}
+
+.formError {
+  color: #c0392b;
+  font-weight: 700;
+}

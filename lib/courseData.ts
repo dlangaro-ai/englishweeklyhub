@@ -49,6 +49,8 @@ export type LibraryLink = {
   // "image" -> href is the uploaded image itself (image is set to the same URL).
   // "pdf" -> href is an uploaded PDF.
   resourceType?: "link" | "image" | "pdf";
+  // "library" -> a book link shown on the Library page instead of Resources.
+  section?: "library";
 };
 
 export type Week = {
