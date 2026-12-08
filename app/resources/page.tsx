@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getAllWeeks } from "@/lib/getWeeks";
-import { loadLibrary } from "@/lib/library";
+import { isLibraryPageItem, loadLibrary } from "@/lib/library";
 import { EDITOR_COOKIE_NAME, isValidSessionCookie } from "@/lib/auth";
 import { LibraryAddBar } from "@/components/ResourceAdmin";
 import ResourceFold from "@/components/ResourceFold";
@@ -22,7 +22,9 @@ export default async function ResourcesPage() {
   const cookieStore = await cookies();
   const isEditor = isValidSessionCookie(cookieStore.get(EDITOR_COOKIE_NAME)?.value);
 
-  const items: LibraryLink[] = library.slice().sort((a, b) => idTimestamp(b.id) - idTimestamp(a.id));
+  const items: LibraryLink[] = library
+    .filter((item) => !isLibraryPageItem(item))
+    .sort((a, b) => idTimestamp(b.id) - idTimestamp(a.id));
 
   // Which weeks each item is used in (students only see published weeks).
   const usedIn = new Map<string, number[]>();
@@ -45,9 +47,9 @@ export default async function ResourcesPage() {
 
       <header className="weekHero simpleWeekHero heroBlue">
         <div>
-          <p className="eyebrow">RESOURCES & LIBRARY</p>
-          <h1>Resources & Library</h1>
-          <p className="unitLabel">Our library of websites, pictures and PDFs, ready to use any week</p>
+          <p className="eyebrow">RESOURCES</p>
+          <h1>Resources</h1>
+          <p className="unitLabel">Websites, pictures and PDFs, ready to use any week</p>
         </div>
       </header>
 

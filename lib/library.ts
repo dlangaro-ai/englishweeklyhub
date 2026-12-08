@@ -89,3 +89,20 @@ export async function saveLibrary(items: LibraryLink[]): Promise<void> {
 export function weekResourceIds(week: Week): string[] {
   return week.resourceIds ?? (week.libraryLinks ?? []).map((link) => link.id);
 }
+
+// The Library page holds only Tumble Library (the online reading library);
+// every other item is a Resource. Matched by name or web address so it keeps
+// working if a teacher edits or re-adds it.
+export function isTumbleLibrary(item: LibraryLink): boolean {
+  return /tumble/i.test(item.title) || /tumble/i.test(item.href);
+}
+
+// Book links a teacher added on the Library page.
+export function isLibraryBook(item: LibraryLink): boolean {
+  return item.section === "library" && !isTumbleLibrary(item);
+}
+
+// Anything that belongs on the Library page rather than Resources.
+export function isLibraryPageItem(item: LibraryLink): boolean {
+  return isTumbleLibrary(item) || item.section === "library";
+}

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 // from the text (currentColor), so the whole menu uses a single accent
 // instead of the multi-coloured sticker icons in Icon.tsx.
 
-export type LineIconName = "calendar" | "check" | "abc" | "gift" | "book" | "bulb" | "chat";
+export type LineIconName = "calendar" | "check" | "abc" | "gift" | "book" | "books" | "bulb" | "chat";
 
 const ICONS: Record<LineIconName, ReactNode> = {
   calendar: (
@@ -35,6 +35,13 @@ const ICONS: Record<LineIconName, ReactNode> = {
     </>
   ),
   book: <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />,
+  books: (
+    <>
+      <rect x="4" y="4" width="4" height="16" rx="1" />
+      <rect x="10" y="4" width="4" height="16" rx="1" />
+      <path d="M16.2 5.2l3.7-1 3.1 15.5-3.7 1z" />
+    </>
+  ),
   bulb: (
     <>
       <path d="M9 18h6M10 21h4" />
