@@ -7,6 +7,8 @@ import PublishToggle from "./PublishToggle";
 import InlineTextField from "./InlineTextField";
 import BookExtraImage from "./BookExtraImage";
 import LibraryCard from "./LibraryCard";
+import WeekLibraryCard from "./WeekLibraryCard";
+import { isLibraryBook, isLibraryPageItem } from "@/lib/library";
 import WeekTabs from "./WeekTabs";
 
 export default function WeekView({
@@ -18,6 +20,13 @@ export default function WeekView({
   isEditor: boolean;
   libraryItems?: LibraryLink[];
 }) {
+  // Resources and the Library are separate sections: Tumble Library and the
+  // books live under Library, everything else under Resources.
+  const resourceLinks = (week.libraryLinks ?? []).filter((link) => !isLibraryPageItem(link));
+  const resourceChoices = libraryItems.filter((item) => !isLibraryPageItem(item));
+  const weekBooks = (week.libraryLinks ?? []).filter(isLibraryBook);
+  const allBooks = libraryItems.filter(isLibraryBook);
+
   return (
     <main className="shell weekPageShell">
       <Link href="/weeks" className="backLink">← All weeks</Link>
@@ -128,8 +137,8 @@ export default function WeekView({
             )
           },
           {
-            id: "library",
-            label: "Resources & Library",
+            id: "resources",
+            label: "Resources",
             icon: "book",
             content: (
               <LibraryCard
@@ -137,9 +146,23 @@ export default function WeekView({
                 text={week.libraryText}
                 image={week.libraryImage}
                 imageWidth={week.libraryImageWidth}
-                links={week.libraryLinks ?? []}
+                links={resourceLinks}
                 resourceIds={week.resourceIds ?? []}
-                libraryItems={libraryItems}
+                libraryItems={isEditor ? resourceChoices : []}
+                isEditor={isEditor}
+              />
+            )
+          },
+          {
+            id: "library",
+            label: "Library",
+            icon: "libraryBook",
+            content: (
+              <WeekLibraryCard
+                weekNumber={week.number}
+                resourceIds={week.resourceIds ?? []}
+                weekBooks={weekBooks}
+                allBooks={isEditor ? allBooks : []}
                 isEditor={isEditor}
               />
             )

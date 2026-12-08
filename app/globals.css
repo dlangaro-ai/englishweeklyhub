@@ -4947,7 +4947,8 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .weekTab-books { --tab: var(--blue); }
 .weekTab-homework { --tab: var(--orange); }
 .weekTab-bonus { --tab: var(--pink); }
-.weekTab-library { --tab: var(--teal); }
+.weekTab-resources { --tab: var(--teal); }
+.weekTab-library { --tab: var(--accent); }
 .weekTabButton { --tint: var(--tab, var(--accent)); }
 
 /* Wide screens: the open section is beside the buttons, so its arrow
@@ -5242,4 +5243,184 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .formError {
   color: #c0392b;
   font-weight: 700;
+}
+
+/* ── Week page: Library section ── */
+.weekLibraryTumble {
+  display: inline-block;
+  margin-top: 6px;
+  text-decoration: none;
+}
+
+.weekLibraryBooks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekLibraryBooks a {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.weekLibraryBooks a:hover {
+  border-color: var(--accent);
+}
+
+.weekLibraryBooks li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.weekLibraryBooksLabel {
+  margin: 18px 0 0;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.weekLibraryRemove {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* ── Book covers ── */
+.libraryBookCover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(28, 36, 67, 0.12);
+}
+
+.libraryCoverPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.libraryCoverPicker .libraryBookTools {
+  padding: 0;
+}
+
+.libraryCoverPreview {
+  width: 90px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.weekLibraryBooks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weekLibraryCover {
+  width: 26px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.libraryBookEditing {
+  grid-column: span 2;
+}
+
+@media (max-width: 400px) {
+  .libraryBookEditing {
+    grid-column: 1 / -1;
+  }
+}
+
+.weekLibraryBookGrid {
+  margin-top: 14px;
+}
+
+/* Tumble Library card: one compact row (picture · name · button). */
+.libraryChoices {
+  grid-template-columns: 1fr;
+  margin-top: 20px;
+}
+
+.libraryChoice {
+  flex-direction: row;
+  gap: 18px;
+  padding: 14px 20px;
+  text-align: left;
+}
+
+.libraryChoiceWords {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.libraryChoicePicture {
+  width: auto;
+  max-width: 140px;
+  max-height: 72px;
+}
+
+.libraryChoiceIcon {
+  width: 64px;
+  height: 64px;
+}
+
+.libraryChoiceIcon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.libraryChoice .libraryChoiceTitle {
+  font-size: 22px;
+}
+
+.libraryChoice .libraryChoiceButton {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .libraryChoice {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* Phones: two books per row so covers stay a sensible size. */
+@media (max-width: 640px) {
+  .libraryBookGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .libraryBookLink {
+    padding: 12px;
+  }
+
+  .libraryBookName {
+    font-size: 16px;
+  }
+
+  .libraryBookEditing {
+    grid-column: 1 / -1;
+  }
 }

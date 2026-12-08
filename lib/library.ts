@@ -90,16 +90,18 @@ export function weekResourceIds(week: Week): string[] {
   return week.resourceIds ?? (week.libraryLinks ?? []).map((link) => link.id);
 }
 
-// The Library page holds only Tumble Library (the online reading library);
-// every other item is a Resource. Matched by name or web address so it keeps
-// working if a teacher edits or re-adds it.
+// Tumble Library (the online reading library) heads the Library page. Matched
+// by name or web address so it keeps working if a teacher edits or re-adds it.
+// Books added on the Library page are never it, even when they are Tumble
+// books whose links contain "tumble".
 export function isTumbleLibrary(item: LibraryLink): boolean {
+  if (item.section === "library") return false;
   return /tumble/i.test(item.title) || /tumble/i.test(item.href);
 }
 
 // Book links a teacher added on the Library page.
 export function isLibraryBook(item: LibraryLink): boolean {
-  return item.section === "library" && !isTumbleLibrary(item);
+  return item.section === "library";
 }
 
 // Anything that belongs on the Library page rather than Resources.

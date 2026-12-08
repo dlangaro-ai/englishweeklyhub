@@ -10,11 +10,7 @@ import Icon from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
-// The school library's page of online databases (Tumble Library is one of them).
-const SCHOOL_LIBRARY_URL = "https://library.tedankara.k12.tr/index.php/tr/ekutup/abone-veri-tabanlar.html";
-
-// The Library page: two big choices (Tumble Library and the school library
-// website), then the books teachers have added, each a title and a link.
+// The Library page: a big Tumble Library card, then the books teachers have added, each a title and a link.
 // Every other item is on the Resources page.
 export default async function LibraryPage() {
   const [weeks, library] = await Promise.all([getAllWeeks(), loadLibrary()]);
@@ -53,8 +49,8 @@ export default async function LibraryPage() {
         </div>
       </header>
 
-      <section className="libraryChoices">
-        {tumble && (
+      {tumble && (
+        <section className="libraryChoices">
           <a
             href={normalizeUrl(tumble.href)}
             target="_blank"
@@ -67,19 +63,14 @@ export default async function LibraryPage() {
             ) : (
               <span className="libraryChoiceIcon"><Icon name="libraryBook" size={56} /></span>
             )}
-            <span className="libraryChoiceTitle">Tumble Library</span>
-            <span className="libraryChoiceText">Read and listen to English e-books.</span>
+            <span className="libraryChoiceWords">
+              <span className="libraryChoiceTitle">Tumble Library</span>
+              <span className="libraryChoiceText">Read and listen to English e-books.</span>
+            </span>
             <span className="libraryChoiceButton">📖 Open Tumble Library ↗</span>
           </a>
-        )}
-
-        <a href={SCHOOL_LIBRARY_URL} target="_blank" rel="noreferrer" className="libraryChoice">
-          <span className="libraryChoiceIcon"><Icon name="books" size={56} /></span>
-          <span className="libraryChoiceTitle">School library website</span>
-          <span className="libraryChoiceText">All our school&apos;s online books and databases.</span>
-          <span className="libraryChoiceButton">🏫 Open library website ↗</span>
-        </a>
-      </section>
+        </section>
+      )}
 
       <LibraryBooks books={books} isEditor={isEditor} />
 

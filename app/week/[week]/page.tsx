@@ -23,8 +23,9 @@ export default async function WeekPage({
   // "Soon" badge on the dashboard is the signal, not a hard lock.
   if (!week) notFound();
 
-  // The full library is only needed for the teacher's "Add from library" picker.
-  const libraryItems = isEditor ? await loadLibrary() : [];
+  // The whole collection: the Library section needs Tumble Library and the
+  // books for everyone; the teacher's resource picker needs the rest.
+  const libraryItems = await loadLibrary();
 
   return <WeekView week={week} isEditor={isEditor} libraryItems={libraryItems} />;
 }
