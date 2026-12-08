@@ -338,7 +338,7 @@ export default function LibraryCard({
                   📚 Add from library ({resourceIds.length}/{MAX_LINKS})
                 </button>
                 <Link href="/resources" className="addActivityButton">
-                  Manage library →
+                  Manage resources →
                 </Link>
               </div>
             ) : (

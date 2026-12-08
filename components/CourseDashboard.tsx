@@ -15,6 +15,7 @@ const HOME_TABS: { href: string; label: string; icon: LineIconName; tint: string
   { href: "/vocabulary", label: "Vocabulary", icon: "abc", tint: "navPink" },
   { href: "/extra-activities", label: "Extra Credit", icon: "gift", tint: "navOrange" },
   { href: "/resources", label: "Resources", icon: "book", tint: "navBlue" },
+  { href: "/library", label: "Library", icon: "books", tint: "navPurple" },
   { href: "/study-tips", label: "Study Tips", icon: "bulb", tint: "navTeal" }
 ];
 

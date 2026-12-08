@@ -17,19 +17,22 @@ export default function ResourceFold({
   link,
   weekNumbers,
   isEditor,
-  weekOptions
+  weekOptions,
+  defaultOpen = false
 }: {
   link: LibraryLink;
   weekNumbers: number[];
   isEditor: boolean;
   weekOptions: WeekOption[];
+  // Start opened (the Library page, which holds a single item).
+  defaultOpen?: boolean;
 }) {
   const type = TYPES[link.resourceType ?? "link"];
   const title = link.title.replace(/^📄\s*/, "");
   const href = normalizeUrl(link.href);
 
   return (
-    <details className="activityCard activityFold resourceFold">
+    <details className="activityCard activityFold resourceFold" open={defaultOpen}>
       <summary className="activityFoldSummary">
         <span className="activityIndex"><Icon name={type.icon} size={30} /></span>
         <span className="activityType activityTypeButton">{type.label}</span>

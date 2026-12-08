@@ -8,7 +8,8 @@ export const SITE_PAGES: { href: string; label: string; icon: IconName; tint: st
   { href: "/completed", label: "Completed Weeks", icon: "check", tint: "navGreen" },
   { href: "/vocabulary", label: "Vocabulary", icon: "abc", tint: "navPink" },
   { href: "/extra-activities", label: "Extra Credit", icon: "gift", tint: "navOrange" },
-  { href: "/resources", label: "Resources & Library", icon: "book", tint: "navBlue" },
+  { href: "/resources", label: "Resources", icon: "book", tint: "navBlue" },
+  { href: "/library", label: "Library", icon: "libraryBook", tint: "navPurple" },
   { href: "/study-tips", label: "Study Tips", icon: "bulb", tint: "navTeal" },
   { href: "/about", label: "About Us", icon: "chat", tint: "navPurple" }
 ];
