@@ -8,6 +8,9 @@ import Icon from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
+// The school library's page of online databases (Tumble Library is one of them).
+const SCHOOL_LIBRARY_URL = "https://library.tedankara.k12.tr/index.php/tr/ekutup/abone-veri-tabanlar.html";
+
 // The Library page: only Tumble Library, our online reading library.
 // Everything else in the shared collection is on the Resources page.
 export default async function LibraryPage() {
@@ -44,18 +47,22 @@ export default async function LibraryPage() {
         </div>
       </header>
 
+      <div className="emptyState compact">
+        <div className="emptyIcon"><Icon name="libraryBook" size={64} /></div>
+        <h2>Our school library</h2>
+        <p>Find Tumble Library and our other online books on the school library website.</p>
+        <a href={SCHOOL_LIBRARY_URL} target="_blank" rel="noreferrer" className="textLink">
+          Open the library website ↗
+        </a>
+      </div>
+
       {items.length === 0 ? (
-        <div className="emptyState compact">
-          <div className="emptyIcon"><Icon name="libraryBook" size={64} /></div>
-          <h2>Tumble Library is not here yet</h2>
-          <p>
-            {isEditor ? (
-              <>Add it on the <Link href="/resources">Resources</Link> page with &quot;Tumble&quot; in its name and it will show up here.</>
-            ) : (
-              "The library will show up here soon."
-            )}
+        isEditor && (
+          <p className="infoText">
+            To show Tumble Library here too, add it on the <Link href="/resources">Resources</Link> page
+            with &quot;Tumble&quot; in its name.
           </p>
-        </div>
+        )
       ) : (
         <section className="activityList resourceFoldList">
           {items.map((link) => (
