@@ -25,7 +25,8 @@ export default function WeekView({
   const resourceLinks = (week.libraryLinks ?? []).filter((link) => !isLibraryPageItem(link));
   const resourceChoices = libraryItems.filter((item) => !isLibraryPageItem(item));
   const tumble = libraryItems.find(isTumbleLibrary);
-  const books = libraryItems.filter(isLibraryBook);
+  const weekBooks = (week.libraryLinks ?? []).filter(isLibraryBook);
+  const allBooks = libraryItems.filter(isLibraryBook);
 
   return (
     <main className="shell weekPageShell">
@@ -157,7 +158,16 @@ export default function WeekView({
             id: "library",
             label: "Library",
             icon: "libraryBook",
-            content: <WeekLibraryCard tumble={tumble} books={books} />
+            content: (
+              <WeekLibraryCard
+                weekNumber={week.number}
+                resourceIds={week.resourceIds ?? []}
+                tumble={tumble}
+                weekBooks={weekBooks}
+                allBooks={isEditor ? allBooks : []}
+                isEditor={isEditor}
+              />
+            )
           }
         ]}
       />

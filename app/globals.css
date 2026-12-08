@@ -5275,3 +5275,25 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .weekLibraryBooks a:hover {
   border-color: var(--accent);
 }
+
+.weekLibraryBooks li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.weekLibraryBooksLabel {
+  margin: 18px 0 0;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.weekLibraryRemove {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
