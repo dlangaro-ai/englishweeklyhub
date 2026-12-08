@@ -5348,3 +5348,7 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
     grid-column: 1 / -1;
   }
 }
+
+.weekLibraryBookGrid {
+  margin-top: 14px;
+}

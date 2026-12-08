@@ -7,21 +7,21 @@ import { LibraryLink } from "@/lib/courseData";
 import { normalizeUrl } from "@/lib/normalizeUrl";
 import Icon from "./Icon";
 
-// The week page's "Library" section: the Tumble Library button, then the books
-// a teacher picked for this week from the Library page. Books are kept in the
+const TINTS = ["resBlue", "resSun", "resPink", "resPurple"];
+
+// The week page's "Library" section: only the books a teacher picked for this
+// week from the Library page. Books are kept in the
 // week's resourceIds (like resources), so taking one off a week never deletes
 // it from the Library.
 export default function WeekLibraryCard({
   weekNumber,
   resourceIds,
-  tumble,
   weekBooks,
   allBooks,
   isEditor
 }: {
   weekNumber: number;
   resourceIds: string[];
-  tumble?: LibraryLink;
   weekBooks: LibraryLink[];
   // Every book on the Library page — only sent to the page for the teacher.
   allBooks: LibraryLink[];
@@ -61,50 +61,39 @@ export default function WeekLibraryCard({
           <p className="infoLabel">LIBRARY</p>
         </div>
         <h2>Library</h2>
-        <p className="infoText">Read and listen to English books online.</p>
+        <p className="infoText">Click a book to read or listen to it.</p>
 
-        {tumble && (
-          <a
-            href={normalizeUrl(tumble.href)}
-            target="_blank"
-            rel="noreferrer"
-            className="libraryChoiceButton weekLibraryTumble"
-          >
-            📖 Open Tumble Library ↗
-          </a>
-        )}
-
-        {weekBooks.length > 0 && (
-          <>
-            <p className="weekLibraryBooksLabel">Books for this week</p>
-            <ul className="weekLibraryBooks">
-              {weekBooks.map((book) => (
-                <li key={book.id}>
-                  <a href={normalizeUrl(book.href)} target="_blank" rel="noreferrer">
-                    {book.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={book.image} alt="" className="weekLibraryCover" />
-                    ) : (
-                      <span aria-hidden="true">📖</span>
-                    )}{" "}
-                    {book.title} ↗
-                  </a>
-                  {isEditor && (
+        {weekBooks.length > 0 ? (
+          <ul className="libraryBookGrid weekLibraryBookGrid">
+            {weekBooks.map((book, index) => (
+              <li key={book.id} className={`libraryBook ${TINTS[index % TINTS.length]}`}>
+                <a href={normalizeUrl(book.href)} target="_blank" rel="noreferrer" className="libraryBookLink">
+                  {book.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={book.image} alt="" className="libraryBookCover" />
+                  ) : (
+                    <span className="libraryBookIcon" aria-hidden="true">📖</span>
+                  )}
+                  <span className="libraryBookName">{book.title}</span>
+                  <span className="libraryBookOpen">Open ↗</span>
+                </a>
+                {isEditor && (
+                  <div className="libraryBookTools">
                     <button
                       type="button"
-                      className="weekLibraryRemove"
                       title="Take off this week (stays in the Library)"
-                      aria-label={`Take ${book.title} off this week`}
                       onClick={() => setWeekIds(resourceIds.filter((id) => id !== book.id), book.id)}
                       disabled={busyId === book.id}
                     >
-                      ✕
+                      ✕ Remove
                     </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="infoText">No books for this week yet.</p>
         )}
 
         {isEditor && (

@@ -8,7 +8,7 @@ import InlineTextField from "./InlineTextField";
 import BookExtraImage from "./BookExtraImage";
 import LibraryCard from "./LibraryCard";
 import WeekLibraryCard from "./WeekLibraryCard";
-import { isLibraryBook, isLibraryPageItem, isTumbleLibrary } from "@/lib/library";
+import { isLibraryBook, isLibraryPageItem } from "@/lib/library";
 import WeekTabs from "./WeekTabs";
 
 export default function WeekView({
@@ -24,7 +24,6 @@ export default function WeekView({
   // books live under Library, everything else under Resources.
   const resourceLinks = (week.libraryLinks ?? []).filter((link) => !isLibraryPageItem(link));
   const resourceChoices = libraryItems.filter((item) => !isLibraryPageItem(item));
-  const tumble = libraryItems.find(isTumbleLibrary);
   const weekBooks = (week.libraryLinks ?? []).filter(isLibraryBook);
   const allBooks = libraryItems.filter(isLibraryBook);
 
@@ -162,7 +161,6 @@ export default function WeekView({
               <WeekLibraryCard
                 weekNumber={week.number}
                 resourceIds={week.resourceIds ?? []}
-                tumble={tumble}
                 weekBooks={weekBooks}
                 allBooks={isEditor ? allBooks : []}
                 isEditor={isEditor}
