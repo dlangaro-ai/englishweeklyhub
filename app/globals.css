@@ -5352,3 +5352,55 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
 .weekLibraryBookGrid {
   margin-top: 14px;
 }
+
+/* Tumble Library card: one compact row (picture · name · button). */
+.libraryChoices {
+  grid-template-columns: 1fr;
+  margin-top: 20px;
+}
+
+.libraryChoice {
+  flex-direction: row;
+  gap: 18px;
+  padding: 14px 20px;
+  text-align: left;
+}
+
+.libraryChoiceWords {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.libraryChoicePicture {
+  width: auto;
+  max-width: 140px;
+  max-height: 72px;
+}
+
+.libraryChoiceIcon {
+  width: 64px;
+  height: 64px;
+}
+
+.libraryChoiceIcon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.libraryChoice .libraryChoiceTitle {
+  font-size: 22px;
+}
+
+.libraryChoice .libraryChoiceButton {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .libraryChoice {
+    flex-direction: column;
+    text-align: center;
+  }
+}

@@ -63,8 +63,10 @@ export default async function LibraryPage() {
             ) : (
               <span className="libraryChoiceIcon"><Icon name="libraryBook" size={56} /></span>
             )}
-            <span className="libraryChoiceTitle">Tumble Library</span>
-            <span className="libraryChoiceText">Read and listen to English e-books.</span>
+            <span className="libraryChoiceWords">
+              <span className="libraryChoiceTitle">Tumble Library</span>
+              <span className="libraryChoiceText">Read and listen to English e-books.</span>
+            </span>
             <span className="libraryChoiceButton">📖 Open Tumble Library ↗</span>
           </a>
         </section>
