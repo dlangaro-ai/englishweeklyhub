@@ -76,6 +76,8 @@ function validateLibraryLinks(links: unknown): string | null {
   return null;
 }
 
+const MAX_ACTIVITY_LINKS = 5;
+
 const MAX_BY_TYPE: Partial<Record<NonNullable<ExtraActivity["resourceType"]>, number>> = {
   image: 3,
   link: 3,
@@ -185,6 +187,26 @@ export async function PATCH(
       const next = { ...activity };
       if (width === undefined) delete next.imageWidth;
       else next.imageWidth = width;
+
+      // Picture + extra links on a listening (audio) card.
+      const extraWidth = clampImageWidth(activity.extraImageWidth);
+      if (typeof next.extraImage !== "string" || !next.extraImage.trim()) {
+        delete next.extraImage;
+        delete next.extraImageWidth;
+      } else if (extraWidth === undefined) delete next.extraImageWidth;
+      else next.extraImageWidth = extraWidth;
+
+      const links = Array.isArray(activity.extraLinks)
+        ? activity.extraLinks
+            .filter((link) => typeof link?.href === "string" && link.href.trim())
+            .slice(0, MAX_ACTIVITY_LINKS)
+            .map((link) => ({
+              label: typeof link.label === "string" ? link.label.trim().slice(0, 120) : "",
+              href: normalizeUrl(link.href)
+            }))
+        : [];
+      if (links.length) next.extraLinks = links;
+      else delete next.extraLinks;
       return next;
     });
   }
@@ -224,10 +246,11 @@ export async function PATCH(
     // MP3 it uploaded, so storage doesn't fill up with files nothing uses.
     // Skip any file still used elsewhere on the site, just in case.
     if ("extraActivities" in updates) {
-      const remaining = new Set((weeks[index].extraActivities ?? []).map((activity) => activity.href));
+      const filesOf = (activity: ExtraActivity) => [activity.href, activity.extraImage];
+      const remaining = new Set((weeks[index].extraActivities ?? []).flatMap(filesOf));
       const allData = JSON.stringify(weeks);
       const removed = previousActivities
-        .map((activity) => activity.href)
+        .flatMap(filesOf)
         .filter((href): href is string => Boolean(href) && !remaining.has(href))
         .filter((href) => !allData.includes(href));
       await deleteUploadedFiles(removed);

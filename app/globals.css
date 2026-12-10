@@ -5424,3 +5424,48 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
     grid-column: 1 / -1;
   }
 }
+
+/* Listening (audio) cards: extra links under the player + their editor. */
+.activityExtraLinks {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.audioExtrasEditor {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.audioExtrasHeading {
+  margin: 4px 0 0;
+  font-size: 1rem;
+}
+
+.audioExtrasFile {
+  display: grid;
+  gap: 6px;
+}
+
+.audioExtrasLinkRow {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .audioExtrasLinkRow {
+    grid-template-columns: 1fr auto;
+  }
+  .audioExtrasLinkRow input:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.audioExtrasButton {
+  display: block;
+  margin-top: 14px;
+}

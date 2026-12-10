@@ -27,6 +27,16 @@ export type ExtraActivity = {
   resourceType?: "link" | "video" | "pdf" | "activity" | "image" | "list" | "audio";
   // Display width in px for an image-type activity (unset = CSS default).
   imageWidth?: number;
+  // Audio (listening) activities only: an optional picture and a few extra
+  // links shown in the same card as the player.
+  extraImage?: string;
+  extraImageWidth?: number;
+  extraLinks?: ActivityLink[];
+};
+
+export type ActivityLink = {
+  label: string;
+  href: string;
 };
 
 // A button shown under the "What's happening this week" message. href is a

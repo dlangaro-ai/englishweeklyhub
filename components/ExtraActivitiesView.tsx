@@ -11,6 +11,7 @@ import TeacherEmails from "./TeacherEmails";
 import ImageSizeControl from "./ImageSizeControl";
 import ActivityImageSize from "./ActivityImageSize";
 import ListActivityEditor from "./ListActivityEditor";
+import AudioExtrasEditor from "./AudioExtrasEditor";
 import Icon, { IconName } from "./Icon";
 import { upload, uploadPresigned } from "@vercel/blob/client";
 import { MAX_AUDIO_BYTES, MAX_AUDIO_MB } from "@/lib/audio";
@@ -62,6 +63,8 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
   const [savingSizeId, setSavingSizeId] = useState<string | null>(null);
   const [editingListId, setEditingListId] = useState<string | null>(null);
   const [savingListId, setSavingListId] = useState<string | null>(null);
+  const [editingExtrasId, setEditingExtrasId] = useState<string | null>(null);
+  const [savingExtrasId, setSavingExtrasId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filePreview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
@@ -241,6 +244,27 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
       alert(error instanceof Error ? error.message : "Could not save the list.");
     } finally {
       setSavingListId(null);
+    }
+  }
+
+  async function handleExtrasSave(
+    activityId: string,
+    changes: Pick<ExtraActivity, "extraImage" | "extraImageWidth" | "extraLinks">
+  ) {
+    setSavingExtrasId(activityId);
+
+    try {
+      await saveActivities(
+        week.extraActivities.map((activity) =>
+          activity.id === activityId ? { ...activity, ...changes } : activity
+        )
+      );
+      setEditingExtrasId(null);
+      router.refresh();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Could not save the picture and links.");
+    } finally {
+      setSavingExtrasId(null);
     }
   }
 
@@ -431,6 +455,17 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
                       )}
                     </>
                   )}
+                  {activity.resourceType === "audio" && activity.extraImage && (
+                    <a href={activity.extraImage} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={activity.extraImage}
+                        alt=""
+                        className="activityThumbnail"
+                        style={imageWidthStyle(activity.extraImageWidth)}
+                      />
+                    </a>
+                  )}
                   {activity.resourceType === "audio" && activity.href && (
                     <audio
                       className="activityAudio"
@@ -441,6 +476,44 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
                     >
                       Your browser can&apos;t play this audio.
                     </audio>
+                  )}
+                  {activity.resourceType === "audio" && (activity.extraLinks?.length ?? 0) > 0 && (
+                    <div className="activityExtraLinks">
+                      {activity.extraLinks!.map((link, linkIndex) => (
+                        <a
+                          key={linkIndex}
+                          href={link.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="activityOpenButton"
+                        >
+                          <span className="activityOpenIcon" aria-hidden="true">
+                            <Icon name="link" size={26} />
+                          </span>
+                          <span>{link.label || "Open the website"}</span>
+                          <span className="activityOpenArrow" aria-hidden="true">↗</span>
+                          <span className="srOnly"> (opens in a new tab)</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {activity.resourceType === "audio" && isEditor && (
+                    editingExtrasId === activity.id ? (
+                      <AudioExtrasEditor
+                        activity={activity}
+                        saving={savingExtrasId === activity.id}
+                        onSave={(changes) => handleExtrasSave(activity.id, changes)}
+                        onCancel={() => setEditingExtrasId(null)}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        className="editButton audioExtrasButton"
+                        onClick={() => setEditingExtrasId(activity.id)}
+                      >
+                        ✏️ Picture &amp; links
+                      </button>
+                    )
                   )}
                   {activity.resourceType !== "image" && activity.resourceType !== "audio" && activity.href && (
                     <a href={activity.href} target="_blank" rel="noreferrer" className="activityOpenButton">
