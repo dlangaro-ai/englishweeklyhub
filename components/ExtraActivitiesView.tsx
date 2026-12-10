@@ -12,7 +12,7 @@ import ImageSizeControl from "./ImageSizeControl";
 import ActivityImageSize from "./ActivityImageSize";
 import ListActivityEditor from "./ListActivityEditor";
 import Icon, { IconName } from "./Icon";
-import { upload } from "@vercel/blob/client";
+import { upload, uploadPresigned } from "@vercel/blob/client";
 import { MAX_AUDIO_BYTES, MAX_AUDIO_MB } from "@/lib/audio";
 
 const iconFor = (type?: string) => {
@@ -152,12 +152,32 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
         // Sent straight from the browser to storage (bigger files allowed).
         const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
         setUploadPercent(0);
-        const blob = await upload(`audio/${safeName}`, file, {
-          access: "public",
+        const uploadOptions = {
+          access: "public" as const,
           handleUploadUrl: "/api/upload/audio",
           contentType: "audio/mpeg",
-          onUploadProgress: ({ percentage }) => setUploadPercent(Math.round(percentage))
-        });
+          onUploadProgress: ({ percentage }: { percentage: number }) =>
+            setUploadPercent(Math.round(percentage))
+        };
+        let blob;
+        try {
+          blob = await upload(`audio/${safeName}`, file, uploadOptions);
+        } catch (error) {
+          // "Failed to retrieve the client token": the server could not hand out
+          // a client token (e.g. the Blob store is connected via OIDC, so there
+          // is no read-write token). Nothing was uploaded yet, so try the
+          // presigned-URL method, which works either way.
+          if (!(error instanceof Error && /client token/i.test(error.message))) throw error;
+          try {
+            blob = await uploadPresigned(`audio/${safeName}`, file, uploadOptions);
+          } catch (fallbackError) {
+            console.error("Audio upload failed:", error, fallbackError);
+            throw new Error(
+              "Could not start the audio upload. Please log out and log in again, then retry. " +
+                "If it still fails, the site's Blob storage connection needs checking in Vercel."
+            );
+          }
+        }
         href = blob.url;
       } else if (addingType === "link" && !href) {
         alert("Please add a link.");
