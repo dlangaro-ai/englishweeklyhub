@@ -105,6 +105,17 @@ export async function uploadImage(file: File): Promise<string> {
   return result.url;
 }
 
+export async function uploadAudio(file: File): Promise<string> {
+  if (!blobConfigured()) {
+    throw new Error("Blob storage is not connected to this project yet.");
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
+  const pathname = `audio/${Date.now()}-${safeName}`;
+  const result = await put(pathname, file, { access: "public", contentType: "audio/mpeg" });
+  return result.url;
+}
+
 // Deletes files this site uploaded (images/, audio/) from Blob storage.
 // Anything else — outside links, YouTube, other sites — is never touched.
 // Best-effort: a failed delete only leaves an unused file behind.

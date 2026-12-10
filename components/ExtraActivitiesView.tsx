@@ -13,7 +13,7 @@ import ActivityImageSize from "./ActivityImageSize";
 import ListActivityEditor from "./ListActivityEditor";
 import Icon, { IconName } from "./Icon";
 import { upload } from "@vercel/blob/client";
-import { MAX_AUDIO_BYTES, MAX_AUDIO_MB } from "@/lib/audio";
+import { MAX_AUDIO_BYTES, MAX_AUDIO_MB, MAX_SERVER_AUDIO_BYTES, MAX_SERVER_AUDIO_MB } from "@/lib/audio";
 
 const iconFor = (type?: string) => {
   if (type === "video") return "▶️";
@@ -163,16 +163,28 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
           setSaving(false);
           return;
         }
-        // Sent straight from the browser to storage (bigger files allowed).
-        const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
-        setUploadPercent(0);
-        const blob = await upload(`audio/${safeName}`, file, {
-          access: "public",
-          handleUploadUrl: "/api/upload/audio",
-          contentType: "audio/mpeg",
-          onUploadProgress: ({ percentage }) => setUploadPercent(Math.round(percentage))
-        });
-        href = blob.url;
+        if (file.size <= MAX_SERVER_AUDIO_BYTES) {
+          // Small MP3s go through the site's own upload route, like images.
+          href = await uploadSmallFile(file);
+        } else {
+          // Bigger MP3s are sent straight from the browser to storage.
+          const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
+          setUploadPercent(0);
+          try {
+            const blob = await upload(`audio/${safeName}`, file, {
+              access: "public",
+              handleUploadUrl: "/api/upload/audio",
+              contentType: "audio/mpeg",
+              onUploadProgress: ({ percentage }) => setUploadPercent(Math.round(percentage))
+            });
+            href = blob.url;
+          } catch {
+            throw new Error(
+              `This MP3 is over ${MAX_SERVER_AUDIO_MB} MB and could not be uploaded. ` +
+                `Please export a smaller file (mono, 64 kbps is about 0.5 MB per minute) and try again.`
+            );
+          }
+        }
         if (audioImage) {
           setUploadPercent(null);
           imageHref = await uploadSmallFile(audioImage);
@@ -336,7 +348,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
               />
               <p className="audioHint">
-                MP3 only, up to {MAX_AUDIO_MB} MB. Tip: export speech as mono, 64 kbps (about 0.5 MB per minute).
+                MP3 only, best under {MAX_SERVER_AUDIO_MB} MB (up to {MAX_AUDIO_MB} MB if large uploads are set up). Tip: export speech as mono, 64 kbps (about 0.5 MB per minute).
               </p>
               {filePreview && (
                 <div className="audioPreview">
