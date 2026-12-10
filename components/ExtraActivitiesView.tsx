@@ -12,8 +12,8 @@ import ImageSizeControl from "./ImageSizeControl";
 import ActivityImageSize from "./ActivityImageSize";
 import ListActivityEditor from "./ListActivityEditor";
 import Icon, { IconName } from "./Icon";
-import { upload } from "@vercel/blob/client";
-import { MAX_AUDIO_BYTES, MAX_AUDIO_MB, MAX_SERVER_AUDIO_BYTES, MAX_SERVER_AUDIO_MB } from "@/lib/audio";
+import { upload, uploadPresigned } from "@vercel/blob/client";
+import { MAX_AUDIO_BYTES, MAX_AUDIO_MB, MAX_SERVER_AUDIO_BYTES } from "@/lib/audio";
 
 const iconFor = (type?: string) => {
   if (type === "video") return "▶️";
@@ -170,20 +170,33 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
           // Bigger MP3s are sent straight from the browser to storage.
           const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
           setUploadPercent(0);
+          const uploadOptions = {
+            access: "public" as const,
+            handleUploadUrl: "/api/upload/audio",
+            contentType: "audio/mpeg",
+            onUploadProgress: ({ percentage }: { percentage: number }) =>
+              setUploadPercent(Math.round(percentage))
+          };
+          let blob;
           try {
-            const blob = await upload(`audio/${safeName}`, file, {
-              access: "public",
-              handleUploadUrl: "/api/upload/audio",
-              contentType: "audio/mpeg",
-              onUploadProgress: ({ percentage }) => setUploadPercent(Math.round(percentage))
-            });
-            href = blob.url;
-          } catch {
-            throw new Error(
-              `This MP3 is over ${MAX_SERVER_AUDIO_MB} MB and could not be uploaded. ` +
-                `Please export a smaller file (mono, 64 kbps is about 0.5 MB per minute) and try again.`
-            );
+            blob = await upload(`audio/${safeName}`, file, uploadOptions);
+          } catch (error) {
+            // "Failed to retrieve the client token": the server could not hand out
+            // a client token (e.g. the Blob store is connected via OIDC, so there
+            // is no read-write token). Nothing was uploaded yet, so try the
+            // presigned-URL method, which works either way.
+            if (!(error instanceof Error && /client token/i.test(error.message))) throw error;
+            try {
+              blob = await uploadPresigned(`audio/${safeName}`, file, uploadOptions);
+            } catch (fallbackError) {
+              console.error("Audio upload failed:", error, fallbackError);
+              throw new Error(
+                "Could not start the audio upload. Please log out and log in again, then retry. " +
+                  "If it still fails, the site's Blob storage connection needs checking in Vercel."
+              );
+            }
           }
+          href = blob.url;
         }
         if (audioImage) {
           setUploadPercent(null);
@@ -348,7 +361,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
               />
               <p className="audioHint">
-                MP3 only, best under {MAX_SERVER_AUDIO_MB} MB (up to {MAX_AUDIO_MB} MB if large uploads are set up). Tip: export speech as mono, 64 kbps (about 0.5 MB per minute).
+                MP3 only, up to {MAX_AUDIO_MB} MB. Tip: export speech as mono, 64 kbps (about 0.5 MB per minute).
               </p>
               {filePreview && (
                 <div className="audioPreview">

@@ -41,24 +41,37 @@ function seedFromWeeks(weeks: Week[]): LibraryLink[] {
   return items;
 }
 
+// A failed read throws instead of returning a fallback, so the cache below
+// never keeps a stand-in list (it would otherwise hide every saved book until
+// the next save).
 async function fetchLibrary(): Promise<LibraryLink[]> {
   const weeks = await loadWeeks();
   if (!blobConfigured()) return seedFromWeeks(weeks);
 
-  try {
-    const { blobs } = await list({ prefix: LIBRARY_PREFIX, limit: 1000 });
-    const latest = blobs.slice().sort((a, b) => b.pathname.localeCompare(a.pathname))[0];
-    if (!latest) return seedFromWeeks(weeks);
+  const { blobs } = await list({ prefix: LIBRARY_PREFIX, limit: 1000 });
+  const latest = blobs.slice().sort((a, b) => b.pathname.localeCompare(a.pathname))[0];
+  if (!latest) return seedFromWeeks(weeks);
 
-    const response = await fetch(latest.url, { cache: "no-store" });
-    if (!response.ok) return seedFromWeeks(weeks);
-    return (await response.json()) as LibraryLink[];
-  } catch {
-    return seedFromWeeks(weeks);
-  }
+  const response = await fetch(latest.url, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Library read failed: ${response.status}`);
+  return (await response.json()) as LibraryLink[];
 }
 
-export const loadLibrary = unstable_cache(fetchLibrary, ["library-data"], { tags: [LIBRARY_TAG] });
+// Re-read at least once a minute as well as after every save, so a copy that
+// missed a save (one made on another deployment, say) never sticks.
+const loadLibraryCached = unstable_cache(fetchLibrary, ["library-data"], {
+  tags: [LIBRARY_TAG],
+  revalidate: 60
+});
+
+export async function loadLibrary(): Promise<LibraryLink[]> {
+  try {
+    return await loadLibraryCached();
+  } catch (error) {
+    console.error("Loading library failed:", error);
+    return seedFromWeeks(await loadWeeks());
+  }
+}
 
 export async function saveLibrary(items: LibraryLink[]): Promise<void> {
   if (!blobConfigured()) {

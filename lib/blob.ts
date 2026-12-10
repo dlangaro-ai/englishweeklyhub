@@ -43,27 +43,35 @@ function normalizeWeek(week: LegacyWeek): Week {
   return { ...week, books, homework, libraryText: week.libraryText ?? "" };
 }
 
+// A failed read throws instead of returning the defaults, so the cache below
+// never keeps the starting content in place of the saved weeks.
 async function fetchWeeks(): Promise<Week[]> {
   if (!blobConfigured()) return defaultWeeks;
 
-  try {
-    const { blobs } = await list({ prefix: DATA_PREFIX, limit: 1000 });
-    const match = latestBlob(blobs);
-    if (!match) return defaultWeeks;
+  const { blobs } = await list({ prefix: DATA_PREFIX, limit: 1000 });
+  const match = latestBlob(blobs);
+  if (!match) return defaultWeeks;
 
-    const response = await fetch(match.url, { cache: "no-store" });
-    if (!response.ok) return defaultWeeks;
+  const response = await fetch(match.url, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Weeks read failed: ${response.status}`);
 
-    const stored = (await response.json()) as LegacyWeek[];
-    return mergeWithDefaults(stored.map(normalizeWeek));
-  } catch {
-    return defaultWeeks;
-  }
+  const stored = (await response.json()) as LegacyWeek[];
+  return mergeWithDefaults(stored.map(normalizeWeek));
 }
 
 // Cached between edits so students loading the site don't hit Blob storage
-// on every page view — only re-reads after saveWeeks() invalidates it below.
-export const loadWeeks = unstable_cache(fetchWeeks, ["course-data"], { tags: [CACHE_TAG] });
+// on every page view. Re-reads after saveWeeks() invalidates it below, and at
+// least once a minute in case a copy missed a save.
+const loadWeeksCached = unstable_cache(fetchWeeks, ["course-data"], { tags: [CACHE_TAG], revalidate: 60 });
+
+export async function loadWeeks(): Promise<Week[]> {
+  try {
+    return await loadWeeksCached();
+  } catch (error) {
+    console.error("Loading weeks failed:", error);
+    return defaultWeeks;
+  }
+}
 
 export async function saveWeeks(weeks: Week[]): Promise<void> {
   if (!blobConfigured()) {
