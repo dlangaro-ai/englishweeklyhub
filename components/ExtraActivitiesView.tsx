@@ -13,7 +13,7 @@ import ActivityImageSize from "./ActivityImageSize";
 import ListActivityEditor from "./ListActivityEditor";
 import Icon, { IconName } from "./Icon";
 import { upload, uploadPresigned } from "@vercel/blob/client";
-import { MAX_AUDIO_BYTES, MAX_AUDIO_MB } from "@/lib/audio";
+import { MAX_AUDIO_BYTES, MAX_AUDIO_MB, MAX_SERVER_AUDIO_BYTES } from "@/lib/audio";
 
 const iconFor = (type?: string) => {
   if (type === "video") return "▶️";
@@ -56,6 +56,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [imageWidth, setImageWidth] = useState<number | undefined>(undefined);
+  const [audioImage, setAudioImage] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploadPercent, setUploadPercent] = useState<number | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -71,6 +72,13 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
     };
   }, [filePreview]);
 
+  const audioImagePreview = useMemo(() => (audioImage ? URL.createObjectURL(audioImage) : null), [audioImage]);
+  useEffect(() => {
+    return () => {
+      if (audioImagePreview) URL.revokeObjectURL(audioImagePreview);
+    };
+  }, [audioImagePreview]);
+
   const counts = week.extraActivities.reduce<Record<string, number>>((acc, activity) => {
     if (activity.resourceType) acc[activity.resourceType] = (acc[activity.resourceType] ?? 0) + 1;
     return acc;
@@ -83,6 +91,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
     setUrl("");
     setFile(null);
     setImageWidth(undefined);
+    setAudioImage(null);
   }
 
   function cancelAdding() {
@@ -102,6 +111,17 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
     }
   }
 
+  async function uploadSmallFile(fileToSend: File): Promise<string> {
+    const formData = new FormData();
+    formData.append("file", fileToSend);
+    const uploadResponse = await fetch("/api/upload", { method: "POST", body: formData });
+    if (!uploadResponse.ok) {
+      const result = await uploadResponse.json().catch(() => ({}));
+      throw new Error(result.error ?? "Upload failed.");
+    }
+    return (await uploadResponse.json()).url;
+  }
+
   async function handleAdd() {
     if (!addingType || !title.trim()) {
       alert("Please add a title.");
@@ -117,6 +137,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
 
     try {
       let href = url.trim();
+      let imageHref: string | undefined;
 
       if (addingType === "image" || addingType === "pdf") {
         if (!file) {
@@ -124,14 +145,7 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
           setSaving(false);
           return;
         }
-        const formData = new FormData();
-        formData.append("file", file);
-        const uploadResponse = await fetch("/api/upload", { method: "POST", body: formData });
-        if (!uploadResponse.ok) {
-          const result = await uploadResponse.json().catch(() => ({}));
-          throw new Error(result.error ?? "Upload failed.");
-        }
-        href = (await uploadResponse.json()).url;
+        href = await uploadSmallFile(file);
       } else if (addingType === "audio") {
         if (!file) {
           alert("Please choose an MP3 file.");
@@ -149,36 +163,45 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
           setSaving(false);
           return;
         }
-        // Sent straight from the browser to storage (bigger files allowed).
-        const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
-        setUploadPercent(0);
-        const uploadOptions = {
-          access: "public" as const,
-          handleUploadUrl: "/api/upload/audio",
-          contentType: "audio/mpeg",
-          onUploadProgress: ({ percentage }: { percentage: number }) =>
-            setUploadPercent(Math.round(percentage))
-        };
-        let blob;
-        try {
-          blob = await upload(`audio/${safeName}`, file, uploadOptions);
-        } catch (error) {
-          // "Failed to retrieve the client token": the server could not hand out
-          // a client token (e.g. the Blob store is connected via OIDC, so there
-          // is no read-write token). Nothing was uploaded yet, so try the
-          // presigned-URL method, which works either way.
-          if (!(error instanceof Error && /client token/i.test(error.message))) throw error;
+        if (file.size <= MAX_SERVER_AUDIO_BYTES) {
+          // Small MP3s go through the site's own upload route, like images.
+          href = await uploadSmallFile(file);
+        } else {
+          // Bigger MP3s are sent straight from the browser to storage.
+          const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
+          setUploadPercent(0);
+          const uploadOptions = {
+            access: "public" as const,
+            handleUploadUrl: "/api/upload/audio",
+            contentType: "audio/mpeg",
+            onUploadProgress: ({ percentage }: { percentage: number }) =>
+              setUploadPercent(Math.round(percentage))
+          };
+          let blob;
           try {
-            blob = await uploadPresigned(`audio/${safeName}`, file, uploadOptions);
-          } catch (fallbackError) {
-            console.error("Audio upload failed:", error, fallbackError);
-            throw new Error(
-              "Could not start the audio upload. Please log out and log in again, then retry. " +
-                "If it still fails, the site's Blob storage connection needs checking in Vercel."
-            );
+            blob = await upload(`audio/${safeName}`, file, uploadOptions);
+          } catch (error) {
+            // "Failed to retrieve the client token": the server could not hand out
+            // a client token (e.g. the Blob store is connected via OIDC, so there
+            // is no read-write token). Nothing was uploaded yet, so try the
+            // presigned-URL method, which works either way.
+            if (!(error instanceof Error && /client token/i.test(error.message))) throw error;
+            try {
+              blob = await uploadPresigned(`audio/${safeName}`, file, uploadOptions);
+            } catch (fallbackError) {
+              console.error("Audio upload failed:", error, fallbackError);
+              throw new Error(
+                "Could not start the audio upload. Please log out and log in again, then retry. " +
+                  "If it still fails, the site's Blob storage connection needs checking in Vercel."
+              );
+            }
           }
+          href = blob.url;
         }
-        href = blob.url;
+        if (audioImage) {
+          setUploadPercent(null);
+          imageHref = await uploadSmallFile(audioImage);
+        }
       } else if (addingType === "link" && !href) {
         alert("Please add a link.");
         setSaving(false);
@@ -191,7 +214,10 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
         description: description.trim() || undefined,
         href: addingType === "list" ? undefined : href,
         resourceType: addingType,
-        ...(addingType === "image" && imageWidth != null ? { imageWidth } : {})
+        ...(imageHref ? { imageHref } : {}),
+        ...((addingType === "image" || (addingType === "audio" && imageHref)) && imageWidth != null
+          ? { imageWidth }
+          : {})
       };
 
       await saveActivities([...week.extraActivities, newActivity]);
@@ -337,7 +363,25 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
               <p className="audioHint">
                 MP3 only, up to {MAX_AUDIO_MB} MB. Tip: export speech as mono, 64 kbps (about 0.5 MB per minute).
               </p>
-              {filePreview && <audio className="activityAudio" controls src={filePreview} />}
+              {filePreview && (
+                <div className="audioPreview">
+                  <p className="audioPreviewLabel">▶ Listen before adding:</p>
+                  <audio className="activityAudio" controls src={filePreview}>
+                    Your browser can&apos;t play this audio.
+                  </audio>
+                </div>
+              )}
+              <label className="audioImageLabel">
+                <span>🖼️ Picture (optional) — shown above the player</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(event) => setAudioImage(event.target.files?.[0] ?? null)}
+                />
+              </label>
+              {audioImagePreview && (
+                <ImageSizeControl src={audioImagePreview} width={imageWidth} onChange={setImageWidth} />
+              )}
             </>
           )}
           {addingType === "image" && filePreview && (
@@ -424,6 +468,25 @@ export default function ExtraActivitiesView({ week, isEditor }: { week: Week; is
                       {isEditor && (
                         <ActivityImageSize
                           src={activity.href}
+                          width={activity.imageWidth}
+                          saving={savingSizeId === activity.id}
+                          onSave={(width) => handleActivityWidth(activity.id, width)}
+                        />
+                      )}
+                    </>
+                  )}
+                  {activity.resourceType === "audio" && activity.imageHref && (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={activity.imageHref}
+                        alt={activity.title}
+                        className="activityThumbnail"
+                        style={imageWidthStyle(activity.imageWidth)}
+                      />
+                      {isEditor && (
+                        <ActivityImageSize
+                          src={activity.imageHref}
                           width={activity.imageWidth}
                           saving={savingSizeId === activity.id}
                           onSave={(width) => handleActivityWidth(activity.id, width)}

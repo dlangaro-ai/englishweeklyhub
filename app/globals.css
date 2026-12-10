@@ -5424,3 +5424,22 @@ div.weekTile.isSoon:hover { border-color: color-mix(in srgb, var(--tile, var(--a
     grid-column: 1 / -1;
   }
 }
+
+.audioPreview {
+  margin-top: 8px;
+}
+
+.audioPreviewLabel {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.audioImageLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
