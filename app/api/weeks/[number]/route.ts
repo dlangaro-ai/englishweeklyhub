@@ -224,10 +224,11 @@ export async function PATCH(
     // MP3 it uploaded, so storage doesn't fill up with files nothing uses.
     // Skip any file still used elsewhere on the site, just in case.
     if ("extraActivities" in updates) {
-      const remaining = new Set((weeks[index].extraActivities ?? []).map((activity) => activity.href));
+      const filesOf = (activity: ExtraActivity) => [activity.href, activity.imageHref];
+      const remaining = new Set((weeks[index].extraActivities ?? []).flatMap(filesOf));
       const allData = JSON.stringify(weeks);
       const removed = previousActivities
-        .map((activity) => activity.href)
+        .flatMap(filesOf)
         .filter((href): href is string => Boolean(href) && !remaining.has(href))
         .filter((href) => !allData.includes(href));
       await deleteUploadedFiles(removed);
