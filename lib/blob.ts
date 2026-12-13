@@ -59,10 +59,11 @@ async function fetchWeeks(): Promise<Week[]> {
   return mergeWithDefaults(stored.map(normalizeWeek));
 }
 
-// Cached between edits so students loading the site don't hit Blob storage
-// on every page view. Re-reads after saveWeeks() invalidates it below, and at
-// least once a minute in case a copy missed a save.
-const loadWeeksCached = unstable_cache(fetchWeeks, ["course-data"], { tags: [CACHE_TAG], revalidate: 60 });
+// Cached between edits so students loading the site don't hit Blob storage.
+// Re-reads only after saveWeeks() invalidates it below. (No timed re-read:
+// each re-read calls list(), and on the Hobby plan list() counts toward the
+// 2,000 Advanced Operations a month.)
+const loadWeeksCached = unstable_cache(fetchWeeks, ["course-data"], { tags: [CACHE_TAG] });
 
 export async function loadWeeks(): Promise<Week[]> {
   try {
