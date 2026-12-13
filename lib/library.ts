@@ -57,11 +57,10 @@ async function fetchLibrary(): Promise<LibraryLink[]> {
   return (await response.json()) as LibraryLink[];
 }
 
-// Re-read at least once a minute as well as after every save, so a copy that
-// missed a save (one made on another deployment, say) never sticks.
+// Re-read only after a save. No timed re-read: each re-read calls list(),
+// which counts toward Blob Advanced Operations.
 const loadLibraryCached = unstable_cache(fetchLibrary, ["library-data"], {
-  tags: [LIBRARY_TAG],
-  revalidate: 60
+  tags: [LIBRARY_TAG]
 });
 
 export async function loadLibrary(): Promise<LibraryLink[]> {
